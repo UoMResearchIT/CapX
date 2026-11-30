@@ -240,7 +240,10 @@ namespace PPMTool.Shared
             activeUserId = loginView.ActiveUser?.UserId ?? 0;
 
             // Update the badges in the sidebar if necessary
-            if (loginView != null && loginView.ActiveUser != null)
+            if (loginView != null && loginView.ActiveUser != null &&
+                (FeatureService.IsFeatureEnabled(FeatureType.Timesheets) ||
+                FeatureService.IsFeatureEnabled(FeatureType.Skills) ||
+                FeatureService.IsFeatureEnabled(FeatureType.DevelopmentJourney)))
             {
                 using (var context = ContextFactory.CreateDbContext())
                 {
