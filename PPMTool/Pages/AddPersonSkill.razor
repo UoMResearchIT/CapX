@@ -59,6 +59,10 @@ SPDX-License-Identifier: apache-2.0
                     </div>
                     <div class="row">
                         <div class="col">
+                            @if (ownedTags.Any() && !filteredOwnedTags.Any())
+                            {
+                                <RadzenText TextStyle="TextStyle.Body1" Text="@($"None of your skills match \"{searchText?.Trim()}\".")" />
+                            }
                             <RadzenDataList AllowVirtualization=true
                                             WrapItems="false"
                                             AllowPaging="false"
