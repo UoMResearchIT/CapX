@@ -40,6 +40,8 @@ SPDX-License-Identifier: apache-2.0
                         <div class="col mx-1">
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.Stretch" AlignItems="AlignItems.Center">
                                 <RadzenIcon Icon="search" />
+                                @* Radzen's default minimum is one character, so without MinLength="0",
+                                   OnSearch would not run when the box is emptied and the previous filter would remain *@
                                 <RadzenAutoComplete @bind-Value=@autoCompleteText
                                                     Placeholder="Search Your Skill Tags or Add New Ones"
                                                     Data=@suggestedTags

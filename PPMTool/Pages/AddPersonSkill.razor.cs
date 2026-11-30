@@ -28,6 +28,7 @@ namespace PPMTool.Pages
         private IList<SkillTag> suggestedTags = new List<SkillTag>();
         private IList<OwnedSkill> filteredOwnedTags = new List<OwnedSkill>();
         private string autoCompleteText;
+        // Keep the search filter separate because autoCompleteText does not update until a selection or blur
         private string searchText;
 
         protected override void OnParametersSet()
@@ -82,7 +83,7 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
-        /// Simply clear the search box
+        /// Clears the search box and restores the unfiltered skill lists
         /// </summary>
         private void ClearSearch()
         {
@@ -92,9 +93,9 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
-        /// When text is typed into the search box
+        /// Filters the owned skills and add suggestions using the text in the skill search box
         /// </summary>
-        /// <param name="args"></param>
+        /// <param name="args">args.Filter contains the text entered in the skill search box</param>
         private void OnSearch(Radzen.LoadDataArgs args)
         {
             searchText = args.Filter;
@@ -102,7 +103,7 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
-        /// Updates the owned skills matching the search text and the matching tags suggested for adding (those not already owned)
+        /// Filters owned skills and suggests matching tags that are not already owned
         /// </summary>
         private void UpdateTagLists()
         {
@@ -133,6 +134,7 @@ namespace PPMTool.Pages
                     Owner = personModel
                 });
                 ownedTags = ownedTags.OrderBy(x => x.SkillTag.Name).ToList();
+                // Refresh the lists after sorting so the newly added skill appears in the right place
                 ClearSearch();
                 ShowNotification(new CapXNotificationMessage
                 {
@@ -155,6 +157,7 @@ namespace PPMTool.Pages
                 LogInformation($"Removing skill tag {ownedTag.SkillTag.Name}");
                 ownedTags.Remove(match);
                 ownedTags = ownedTags.OrderBy(x => x.SkillTag.Name).ToList();
+                // Rebuild the displayed lists to remove this skill and include it in the add suggestions
                 UpdateTagLists();
             }
         }
