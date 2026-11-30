@@ -21,7 +21,7 @@ namespace PPMTool.API.DTOs
     /// <param name="StartDate">The start date of the assignment.</param>
     /// <param name="EndDate">The end date of the assignment.</param>
     /// <param name="AssignmentType">The duty of the assignment.</param>
-    /// <param name="IsProvisional">Whehter assignment is provisional</param>
+    /// <param name="IsProvisional">Whether assignment is provisional</param>
     public sealed record AssignmentDTO(
         int ProjectId,
         string ProjectName,
