@@ -42,8 +42,9 @@ SPDX-License-Identifier: apache-2.0
                                 <RadzenIcon Icon="search" />
                                 <RadzenAutoComplete @bind-Value=@autoCompleteText
                                                     Placeholder="Search for Skill Tags to Add"
-                                                    FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                                    Data=@availableTags
+                                                    Data=@suggestedTags
+                                                    LoadData=@OnSearch
+                                                    MinLength="0"
                                                     TextProperty="Name"
                                                     Change=@OnChange
                                                     Style="width:100%"
@@ -62,7 +63,7 @@ SPDX-License-Identifier: apache-2.0
                                             WrapItems="false"
                                             AllowPaging="false"
                                             Style="width:100%;"
-                                            Data="@ownedTags"
+                                            Data="@filteredOwnedTags"
                                             TItem="OwnedSkill">
                                 <Template Context="tag">
                                     <div class="row align-items-center" style="@($"margin: -0.8rem; {(!tag.RecordComplete() ? "background-color: var(--rz-warning-lighter);" : "")}")">

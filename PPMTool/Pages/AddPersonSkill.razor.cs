@@ -25,7 +25,10 @@ namespace PPMTool.Pages
         private Person personModel;
         private IEnumerable<SkillTag> availableTags;
         private IList<OwnedSkill> ownedTags = new List<OwnedSkill>();
+        private IList<SkillTag> suggestedTags = new List<SkillTag>();
+        private IList<OwnedSkill> filteredOwnedTags = new List<OwnedSkill>();
         private string autoCompleteText;
+        private string searchText;
 
         protected override void OnParametersSet()
         {
@@ -62,6 +65,8 @@ namespace PPMTool.Pages
                 }
             }
 
+            UpdateTagLists();
+
             LogInformation($"Viewing skills for {personModel?.Name}");
         }
 
@@ -82,6 +87,35 @@ namespace PPMTool.Pages
         private void ClearSearch()
         {
             autoCompleteText = string.Empty;
+            searchText = string.Empty;
+            UpdateTagLists();
+        }
+
+        /// <summary>
+        /// When text is typed into the search box
+        /// </summary>
+        /// <param name="args"></param>
+        private void OnSearch(Radzen.LoadDataArgs args)
+        {
+            searchText = args.Filter;
+            UpdateTagLists();
+        }
+
+        /// <summary>
+        /// Updates the owned skills matching the search text and the matching tags suggested for adding (those not already owned)
+        /// </summary>
+        private void UpdateTagLists()
+        {
+            var filter = searchText?.Trim() ?? string.Empty;
+
+            filteredOwnedTags = ownedTags
+                .Where(x => x.SkillTag.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            suggestedTags = availableTags
+                .Where(x => x.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                .Where(x => !ownedTags.Any(o => o.SkillTag.SkillTagId == x.SkillTagId))
+                .ToList();
         }
 
         /// <summary>
@@ -98,8 +132,8 @@ namespace PPMTool.Pages
                     SkillTag = match,
                     Owner = personModel
                 });
-                ClearSearch();
                 ownedTags = ownedTags.OrderBy(x => x.SkillTag.Name).ToList();
+                ClearSearch();
                 ShowNotification(new CapXNotificationMessage
                 {
                     Severity = Radzen.NotificationSeverity.Success,
@@ -121,6 +155,7 @@ namespace PPMTool.Pages
                 LogInformation($"Removing skill tag {ownedTag.SkillTag.Name}");
                 ownedTags.Remove(match);
                 ownedTags = ownedTags.OrderBy(x => x.SkillTag.Name).ToList();
+                UpdateTagLists();
             }
         }
 
