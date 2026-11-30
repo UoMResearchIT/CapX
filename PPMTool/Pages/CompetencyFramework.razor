@@ -97,29 +97,47 @@ SPDX-License-Identifier: apache-2.0
         </div>
         <hr />
         <div class="row">
-            <div class="col">
-                <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0" Style="margin-top: -0.3rem; width: 100%">
+            <RadzenStack Orientation="Radzen.Orientation.Horizontal"
+                         AlignItems="AlignItems.Center"
+                         Style="width: 100%"
+                         Wrap="FlexWrap.Wrap">
+
+                <RadzenStack Orientation="Radzen.Orientation.Horizontal"
+                             AlignItems="AlignItems.Center"
+                             Gap="0"
+                             Style="margin-top: -0.3rem; flex: 1 1 20rem; min-width: 15rem">
                     <RadzenIcon Icon="search" IconStyle="IconStyle.Primary" />
                     <RadzenTextBox @bind-Value=@competencySearchTerms
                                    Placeholder="Search Competencies"
                                    Change=@FilterCompetencies
                                    Disabled="@Loading"
-                                   class="radzen-text-box" />
+                                   class="radzen-text-box"
+                                   Style="flex: 1; width: 100%; min-width: 0" />
                     <RadzenButton Icon="clear"
                                   ButtonStyle="ButtonStyle.Light"
                                   Click="@ClearSearch"
                                   MouseEnter="@(args => ShowTooltip(args, "Clear"))"
                                   Disabled="@Loading" />
                 </RadzenStack>
-            </div>
-            <div class="col-auto">
-                <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center" Style="margin-top: -0.3rem">
+
+                <RadzenStack Orientation="Radzen.Orientation.Horizontal"
+                             AlignItems="AlignItems.Center"
+                             Style="flex: 0 0 auto; min-width: max-content">
                     <RadzenText Text="Last Assessed:" TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0" />
-                    <RadzenDatePicker @bind-Value="@assessedFrom" DateFormat="dd/MM/yyyy" AllowClear="true" Disabled="@Loading" Change="@(async () => await LoadDataAsync())" />
+                    <RadzenDatePicker @bind-Value="@assessedFrom"
+                                      DateFormat="dd/MM/yyyy"
+                                      AllowClear="true"
+                                      Disabled="@Loading"
+                                      Change="@(async () => await LoadDataAsync())" />
                     <RadzenText Text="to" TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0" />
-                    <RadzenDatePicker @bind-Value="@assessedTo" DateFormat="dd/MM/yyyy" AllowClear="true" Disabled="@Loading" Change="@(async () => await LoadDataAsync())" />
+                    <RadzenDatePicker @bind-Value="@assessedTo"
+                                      DateFormat="dd/MM/yyyy"
+                                      AllowClear="true"
+                                      Disabled="@Loading"
+                                      Change="@(async () => await LoadDataAsync())" />
                 </RadzenStack>
-            </div>
+
+            </RadzenStack>
         </div>
         <br />
         @if (Loading)
