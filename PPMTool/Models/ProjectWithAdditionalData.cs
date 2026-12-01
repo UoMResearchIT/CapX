@@ -7,7 +7,7 @@ using PPMTool.Data.Entities;
 namespace PPMTool.Models
 {
     /// <summary>
-    /// Represents a Project with Skills and Assigned RSEs resolved
+    /// Represents a Project with Skills and Assigned Staff resolved
     /// </summary>
     public class ProjectWithAdditionalData
     {
