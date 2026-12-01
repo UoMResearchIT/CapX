@@ -48,6 +48,9 @@ namespace PPMTool.Shared
         private SkillTagService SkillTagService { get; set; }
 
         [Inject]
+        private CompetencyService CompetencyService { get; set; }
+
+        [Inject]
         private ILocalStorageService LocalStorage { get; set; }
 
         [Inject]
@@ -58,6 +61,9 @@ namespace PPMTool.Shared
 
         [Inject]
         private DialogService DialogService { get; set; }
+
+        [Inject]
+        private PrivacyNoticeService PrivacyNoticeService { get; set; }
 
         /// <summary>
         /// Whether there are any buttons or error messages to show in the action bar.
@@ -82,11 +88,13 @@ namespace PPMTool.Shared
         private int totalTimesheetIssues;
         private int totalTimesheetCodesToDeactivate;
         private int totalIncompleteSkills;
+        private int totalUnassessedCompetencies;
         private bool adminMenuItemExpanded = false;
         private int? activeUserPersonId;
         private RoleType activeUserRoleType;
         private int activeUserId;
         private AIChatComponent chatComponent;
+        private bool privacyNoticeDialogOpen;
 
         /// <summary>
         /// Method to toggle the AI chat component.
@@ -219,6 +227,8 @@ namespace PPMTool.Shared
                 await ThemeService.SetDarkLightAsync(useDarkMode, SettingsService, CssVariableService);
             }
 
+            await ShowPrivacyNoticeIfRequiredAsync();
+
             // Set the person ID to show the skills tab
             if (activeUserPersonId == null)
             {
@@ -236,26 +246,49 @@ namespace PPMTool.Shared
             activeUserId = loginView.ActiveUser?.UserId ?? 0;
 
             // Update the badges in the sidebar if necessary
-            if (loginView != null && loginView.ActiveUser != null)
+            if (loginView != null && loginView.ActiveUser != null &&
+                (FeatureService.IsFeatureEnabled(FeatureType.Timesheets) ||
+                FeatureService.IsFeatureEnabled(FeatureType.Skills) ||
+                FeatureService.IsFeatureEnabled(FeatureType.DevelopmentJourney)))
             {
                 using (var context = ContextFactory.CreateDbContext())
                 {
-                    // Update timesheet badge
+                    // Only query for the badges of features that are enabled
                     var oldTimesheetIssuesValue = totalTimesheetIssues;
-                    totalTimesheetIssues = await TimesheetService.GetIssueCountAsync(context, activeUserPersonId ?? 0);
-
-                    // Update timesheet code badge
                     var oldTimesheetCodeIssuesValue = totalTimesheetCodesToDeactivate;
-                    totalTimesheetCodesToDeactivate = (await InnateCodeService.GetCodesToDeactivateAsync(context)).Count();
-
-                    // Update skills badge
                     var oldIncompleteSkillsValue = totalIncompleteSkills;
-                    totalIncompleteSkills = await SkillTagService.GetIncompleteRecordCountAsync(context, activeUserPersonId ?? 0);
+                    var oldUnassessedCompetenciesValue = totalUnassessedCompetencies;
+                    totalTimesheetIssues = 0;
+                    totalTimesheetCodesToDeactivate = 0;
+                    totalIncompleteSkills = 0;
+                    totalUnassessedCompetencies = 0;
+
+                    if (FeatureService.IsFeatureEnabled(FeatureType.Timesheets))
+                    {
+                        // Update timesheet badge
+                        totalTimesheetIssues = await TimesheetService.GetIssueCountAsync(context, activeUserPersonId ?? 0);
+
+                        // Update timesheet code badge
+                        totalTimesheetCodesToDeactivate = (await InnateCodeService.GetCodesToDeactivateAsync(context)).Count();
+                    }
+
+                    if (FeatureService.IsFeatureEnabled(FeatureType.Skills))
+                    {
+                        // Update skills badge
+                        totalIncompleteSkills = await SkillTagService.GetIncompleteRecordCountAsync(context, activeUserPersonId ?? 0);
+                    }
+
+                    if (FeatureService.IsFeatureEnabled(FeatureType.DevelopmentJourney) && activeUserPersonId != null)
+                    {
+                        // Update competencies badge (only for users associated with a person)
+                        totalUnassessedCompetencies = await CompetencyService.GetUnassessedCountAsync(context, activeUserPersonId.Value);
+                    }
 
                     // Only call state has changed when something has changed
                     if (oldTimesheetCodeIssuesValue != totalTimesheetCodesToDeactivate ||
                         oldTimesheetIssuesValue != totalTimesheetIssues ||
-                        oldIncompleteSkillsValue != totalIncompleteSkills)
+                        oldIncompleteSkillsValue != totalIncompleteSkills ||
+                        oldUnassessedCompetenciesValue != totalUnassessedCompetencies)
                     {
                         // Only expand the Admin menu item if SuperUser accessing the page and there are codes to be deactivated
                         adminMenuItemExpanded = totalTimesheetCodesToDeactivate > 0 && loginView.ActiveUser.RoleType == RoleType.Superuser;
@@ -264,6 +297,56 @@ namespace PPMTool.Shared
                         StateHasChanged();
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Displays the configured privacy notice when the active user has not acknowledged its current date.
+        /// </summary>
+        private async Task ShowPrivacyNoticeIfRequiredAsync()
+        {
+            var activeUser = loginView?.ActiveUser;
+            var notice = PrivacyNoticeService.GetConfiguredNotice();
+
+            if (activeUser == null ||
+                notice == null ||
+                !PPMTool.Services.PrivacyNoticeService.RequiresAcknowledgement(activeUser, notice) ||
+                privacyNoticeDialogOpen)
+            {
+                return;
+            }
+
+            privacyNoticeDialogOpen = true;
+            try
+            {
+                await DialogService.OpenAsync<PrivacyNoticeDialog>(
+                    "Privacy notice",
+                    new Dictionary<string, object>
+                    {
+                        [nameof(PrivacyNoticeDialog.NoticeContent)] = notice.Content,
+                        [nameof(PrivacyNoticeDialog.NoticeUrl)] = notice.Url,
+                        [nameof(PrivacyNoticeDialog.OnAcknowledge)] = async () =>
+                        {
+                            var acknowledgedAt = await PrivacyNoticeService.AcknowledgeAsync(activeUser.UserId, notice.Date);
+                            activeUser.PrivacyNoticeAcknowledgedAt = acknowledgedAt;
+                            activeUser.PrivacyNoticeAcknowledgedDate = notice.Date;
+                        }
+                    },
+                    new DialogOptions
+                    {
+                        ShowTitle = false,
+                        ShowClose = false,
+                        CloseDialogOnEsc = false,
+                        CloseDialogOnOverlayClick = false,
+                        Width = "min(95vw, 48rem)",
+                        CssClass = "privacy-notice-dialog",
+                        WrapperCssClass = "privacy-notice-dialog-wrapper",
+                        AriaLabel = "Privacy notice"
+                    });
+            }
+            finally
+            {
+                privacyNoticeDialogOpen = false;
             }
         }
 
