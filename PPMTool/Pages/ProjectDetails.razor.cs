@@ -87,6 +87,7 @@ namespace PPMTool.Pages
         // Chart stuff
         private List<GanttBlock> confirmedBlocks;
         private List<GanttBlock> provisionalBlocks;
+        private List<GanttBlock> absenceBlocks;
         private List<ChartHelper.WeeklyTaskEffort> burnUpChartSource;
         private ApexChartOptions<GanttBlock> ganttChartOptions;
         private ApexChartOptions<ChartHelper.WeeklyTaskEffort> burnUpChartOptions;
@@ -151,6 +152,7 @@ namespace PPMTool.Pages
         private bool financeEnabled;
         private bool timesheetsEnabled;
         private bool skillsEnabled;
+        private bool absencesEnabled;
 
         /// <summary>
         /// Mention state
@@ -191,6 +193,7 @@ namespace PPMTool.Pages
             financeEnabled = FeatureService.IsFeatureEnabled(FeatureType.ProjectFinance);
             timesheetsEnabled = FeatureService.IsFeatureEnabled(FeatureType.Timesheets);
             skillsEnabled = FeatureService.IsFeatureEnabled(FeatureType.Skills);
+            absencesEnabled = FeatureService.IsFeatureEnabled(FeatureType.Absences);
             abbrev = GetSetting(SettingType.ProjectAbbreviation);
             LogInformation("Viewing project details");
         }
@@ -537,6 +540,8 @@ namespace PPMTool.Pages
                 out provisionalBlocks
             );
 
+            absenceBlocks = absencesEnabled ? BuildAbsenceBlocks(allBlocks) : new List<GanttBlock>();
+
             // Update the UI                    
             isCurrentUserFollowing = project.Followers.Any(x => x.Name == ActiveUser?.Name) ||
                 project.ProjectManager?.Name == ActiveUser?.Name;
@@ -595,6 +600,57 @@ namespace PPMTool.Pages
             // Update the Gantt chart axis limits
             UpdateScheduleChartAxisLimits();
             Debug.WriteLine("** [Project Details] ...Finished Loading Gantt!");
+        }
+
+        /// <summary>
+        /// Builds the blocks for the absence series of the schedule chart, so that absences of the
+        /// assigned resources are shown on the row of the task they affect
+        /// </summary>
+        /// <param name="taskBlocks">The task blocks in the order they appear on the chart</param>
+        /// <returns></returns>
+        private static List<GanttBlock> BuildAbsenceBlocks(List<GanttBlock> taskBlocks)
+        {
+            var blocks = new List<GanttBlock>();
+
+            foreach (var taskBlock in taskBlocks)
+            {
+                var task = taskBlock.Task;
+                var taskHasAbsence = false;
+
+                foreach (var absence in task.AssignedResources.SelectMany(r => r.Person.Absences))
+                {
+                    // Clip the absence because only the part overlapping this task belongs on its row
+                    var absenceEnd = (absence.EndDate ?? task.EndDate).Date;
+                    var start = absence.StartDate.Date > task.StartDate.Date ? absence.StartDate.Date : task.StartDate.Date;
+                    var end = absenceEnd < task.EndDate.Date ? absenceEnd : task.EndDate.Date;
+
+                    if (start > end) continue;
+
+                    SubTask absenceTask = new()
+                    {
+                        SubTaskId = task.SubTaskId,
+                        Name = task.Name,
+                        StartDate = start,
+                        EndDate = end
+                    };
+                    blocks.Add(new GanttBlock(
+                        absenceTask,
+                        taskBlock.PredecessorGroupName,
+                        duty: taskBlock.BlockDuty,
+                        absence: absence
+                    ));
+                    taskHasAbsence = true;
+                }
+
+                if (!taskHasAbsence)
+                {
+                    // Add a zero-width entry to keep the absence series aligned with the task rows
+                    var empty = new SubTask { Name = task.Name, StartDate = DateTime.Today, EndDate = DateTime.Today };
+                    blocks.Add(new GanttBlock(empty, taskBlock.PredecessorGroupName, true));
+                }
+            }
+
+            return blocks;
         }
 
         /// <summary>

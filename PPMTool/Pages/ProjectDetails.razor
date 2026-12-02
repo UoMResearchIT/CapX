@@ -197,14 +197,27 @@ SPDX-License-Identifier: apache-2.0
                                                          YMinValue="@(e => e.Task.StartDate.ToUnixTimeMilliseconds())"
                                                          YMaxValue="@(e => e.IsFake() ? e.Task.EndDate.ToUnixTimeMilliseconds() : e.Task.EndDate.AddDays(1).ToUnixTimeMilliseconds())"
                                                          PointColor="@(e => e.BlockDuty != Duty.ProjectWork ? e.BlockDuty.GetBackgroundColourCode(ThemeService.IsDarkTheme()) : ChartItem.GetColourStringPercentage(100 + (int)e.Task.GetPercentageUnmetDemand()))" />
+
+                                        @if (absencesEnabled)
+                                        {
+                                            <ApexRangeSeries TItem="GanttBlock"
+                                                             Items="absenceBlocks"
+                                                             Name="Absence"
+                                                             XValue="@(e => groupLinkedTasks ? e.PredecessorGroupName : e.Task.Name)"
+                                                             YMinValue="@(e => e.Task.StartDate.ToUnixTimeMilliseconds())"
+                                                             YMaxValue="@(e => e.IsFake() ? e.Task.EndDate.ToUnixTimeMilliseconds() : e.Task.EndDate.AddDays(1).ToUnixTimeMilliseconds())"
+                                                             PointColor="@(_ => "var(--rz-info)")" />
+                                        }
                                     </ChildContent>
                                     <ApexPointTooltip>
                                         <div class="m-2">
                                             @{
                                                 var point = (ListPoint<GanttBlock>)context.DataPoint;
+                                                // Absence blocks share this tooltip but only show who is absent, so the task warnings and skills are skipped for them
+                                                var absence = point.Items.FirstOrDefault()?.Absence;
                                                 <div class="m-0 p-3">
                                                     <RadzenText Text="@point.Items.FirstOrDefault()?.Task.Name" TextStyle="TextStyle.Subtitle1" />
-                                                    @if (point.Items.FirstOrDefault() is not null && point.Items.FirstOrDefault()!.BlockDuty != Duty.ProjectAndServiceMgmt)
+                                                    @if (absence == null && point.Items.FirstOrDefault() is not null && point.Items.FirstOrDefault()!.BlockDuty != Duty.ProjectAndServiceMgmt)
                                                     {
                                                         @if (point.Items.FirstOrDefault()?.Task.HasUnmetDemand() ?? false)
                                                         {
@@ -223,10 +236,10 @@ SPDX-License-Identifier: apache-2.0
                                                             <h4 class="mt-1 text-info">[Currently No Demand]</h4>
                                                         }
                                                     }
-                                                    <h4>@string.Join(" | ", point.Items.FirstOrDefault()?.Task.AssignedResources.Select(x => $"{x.Person.Name} [{Math.Round(x.AssignmentFTE, 3)}]"))</h4>
+                                                    <h4>@(absence == null ? string.Join(" | ", point.Items.FirstOrDefault()?.Task.AssignedResources.Select(x => $"{x.Person.Name} [{Math.Round(x.AssignmentFTE, 3)}]")) : $"{absence.Person.Name} is absent")</h4>
                                                     <span class="me-1">@ChartHelper.FormatTooltipRangeStart(point.Y?.Min())</span>
                                                     <span class="me-1">@ChartHelper.FormatTooltipRangeEnd(point.Y?.Max())</span>
-                                                    @if ((point.Items.FirstOrDefault() is not null && point.Items.FirstOrDefault()!.BlockDuty != Duty.ProjectAndServiceMgmt) && skillsEnabled)
+                                                    @if (absence == null && (point.Items.FirstOrDefault() is not null && point.Items.FirstOrDefault()!.BlockDuty != Duty.ProjectAndServiceMgmt) && skillsEnabled)
                                                     {
                                                         var taskId = point.Items.FirstOrDefault()?.Task.SubTaskId ?? 0;
                                                         var skillsList = SkillTagService.GetSkillsForSubTask(Context, taskId);
