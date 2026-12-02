@@ -9,9 +9,6 @@ namespace PPMTool.Tests.Core
     public class PageLoadTests : PageTest
     {
         // Timeouts (in milliseconds)
-        private const int pageLoadTimeoutMs = 5000;
-        private const int pageTitleTimeoutMs = 2000;
-        private const int loginButtonTimeoutMs = 2000;
         private const int tearDownDelayMs = 1000;
         private const int pageStabilizationDelayMs = 1000;
         private const int loginAuthenticationDelayMs = 1000;
@@ -243,6 +240,7 @@ namespace PPMTool.Tests.Core
         public async Task ManageSettingsPageShouldLoadWithCorrectTitleAndNoCrashBanner()
         {
             await VerifyPageLoaded("/managesettings", "Manage Settings - CapX");
+            await Expect(Page.GetByText("The privacy notice is not configured.")).ToBeVisibleAsync();
         }
 
         [Test]
@@ -308,7 +306,7 @@ namespace PPMTool.Tests.Core
         [Test]
         public async Task ProjectBulletinBoardPageShouldLoadWithCorrectTitleAndNoCrashBanner()
         {
-            await VerifyPageLoaded("/projectbulletinboard", "Available Projects - CapX");
+            await VerifyPageLoaded("/projectbulletinboard", "Our Projects - CapX");
         }
 
         [Test]

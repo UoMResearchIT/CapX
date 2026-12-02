@@ -44,6 +44,7 @@ namespace PPMTool.API.Helpers
                 var personWeeklyData = new List<WLMWeeklyAnalysisDTO>();
 
                 var allTimesheets = await context.Timesheets
+                    .AsNoTracking()
                     .Include(t => t.TimesheetEntries).ThenInclude(e => e.InnateCodeTask).ThenInclude(tk => tk.InnateCode)
                     .Where(t => t.Owner.PersonId == person.PersonId && t.StartDate >= startDate && t.StartDate <= endDate)
                     .ToListAsync();
@@ -53,14 +54,17 @@ namespace PPMTool.API.Helpers
                 {
                     var wlmDataItem = WorkloadModelChartHelper.GetWorkloadModelChartData(person, weekStart, allTimesheets);
 
-                    if (normalisedByTotalHours)
-                    {
-                        wlmDataItem.SwitchNormalisation(true);
-                    }
+                    wlmDataItem.UpdateWeeklyValues(normalisedByTotalHours);
                     wlmDataItem.UpdateWLMNetValues(normalisedByTotalHours);
 
-                    var sourceData = compareToWLM ? wlmDataItem.WLMNetByDuty : wlmDataItem.WeeklyValuesByDuty;
-                    var dutiesDict = sourceData.ToDictionary(kvp => kvp.Key.GetDescription(), kvp => kvp.Value);
+                    var sourceData = compareToWLM
+                        ? wlmDataItem.WLMNetByDuty
+                            .Where(x => x.Key != Duty.Other)
+                        : wlmDataItem.WeeklyValuesByDuty;
+
+                    var dutiesDict = sourceData.ToDictionary(
+                        kvp => kvp.Key.GetDescription(),
+                        kvp => kvp.Value);
 
                     personWeeklyData.Add(new WLMWeeklyAnalysisDTO(weekStart, units, dutiesDict));
                     weekStart = weekStart.AddDays(7);

@@ -65,22 +65,7 @@ SPDX-License-Identifier: apache-2.0
                         </div>
                     </div>
                 </RadzenCard>
-                <RadzenCard>
-                    <h2>Export</h2>
-                    <hr />
-                    <div class="row align-items-center">
-                        <div class="col-3" style="align-content: center">
-                            <RadzenStack Orientation="Radzen.Orientation.Vertical" JustifyContent="JustifyContent.Start" AlignItems="AlignItems.Start">
-                                <RadzenLabel class="radzen-form-label" Text="Finance Report for Period" />
-                                <RadzenButton ButtonType="ButtonType.Button"
-                                              Click="ExportFinancialReport"
-                                              Text="@(exportRunning ? "Please Wait..." : "Export Finance Report")"
-                                              Icon="@(exportRunning ? "hourglass_empty" : "download")"
-                                              Disabled="@((!EditAuthorised && ActiveUserRoleType != RoleType.Finance) || Loading || exportRunning)" />
-                            </RadzenStack>
-                        </div>
-                    </div>
-                </RadzenCard>
+                @* More cards here as required*@
             </RadzenStack>
             <hr />
             <div class="row">
@@ -230,7 +215,7 @@ SPDX-License-Identifier: apache-2.0
                                                  Name="@Duty.RSA.GetDescription()"
                                                  XValue="@(e => (dutyChartOptions.Xaxis.Categories as string[])?.ElementAt(0))"
                                                  YValue="@(e => Convert.ToDecimal(e.RSAShortfall))"
-                                                 Color="@Duty.RSA.GetBackgroundColourCode()" />
+                                                 Color="@Duty.RSA.GetBackgroundColourCode(ThemeService.IsDarkTheme())" />
 
                                 <ApexPointSeries TItem="DutyChartItem"
                                                  Items="dutyChartItems"
@@ -238,7 +223,7 @@ SPDX-License-Identifier: apache-2.0
                                                  Name="@Duty.StaffMgmt.GetDescription()"
                                                  XValue="@(e => (dutyChartOptions.Xaxis.Categories as string[])?.ElementAt(0))"
                                                  YValue="@(e => Convert.ToDecimal(e.StaffManagementShortfall))"
-                                                 Color="@Duty.StaffMgmt.GetBackgroundColourCode()" />
+                                                 Color="@Duty.StaffMgmt.GetBackgroundColourCode(ThemeService.IsDarkTheme())" />
 
                                 <ApexPointSeries TItem="DutyChartItem"
                                                  Items="dutyChartItems"
@@ -246,7 +231,7 @@ SPDX-License-Identifier: apache-2.0
                                                  Name="@Duty.ProjectAndServiceMgmt.GetDescription()"
                                                  XValue="@(e => (dutyChartOptions.Xaxis.Categories as string[])?.ElementAt(0))"
                                                  YValue="@(e => Convert.ToDecimal(e.PSManagementShortfall))"
-                                                 Color="@Duty.ProjectAndServiceMgmt.GetBackgroundColourCode()" />
+                                                 Color="@Duty.ProjectAndServiceMgmt.GetBackgroundColourCode(ThemeService.IsDarkTheme())" />
 
                                 <ApexPointSeries TItem="DutyChartItem"
                                                  Items="dutyChartItems"
@@ -254,7 +239,7 @@ SPDX-License-Identifier: apache-2.0
                                                  Name="@Duty.ProjectWork.GetDescription()"
                                                  XValue="@(e => (dutyChartOptions.Xaxis.Categories as string[])?.ElementAt(0))"
                                                  YValue="@(e => Convert.ToDecimal(e.ProjectShortfall))"
-                                                 Color="@Duty.ProjectWork.GetBackgroundColourCode()" />
+                                                 Color="@Duty.ProjectWork.GetBackgroundColourCode(ThemeService.IsDarkTheme())" />
 
                             </ApexChart>
                         }

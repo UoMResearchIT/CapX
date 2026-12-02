@@ -9,6 +9,7 @@ using PPMTool.Data.Entities;
 using PPMTool.Data.Enums;
 using PPMTool.Helpers;
 using PPMTool.Models;
+using PPMTool.Pages.Components;
 using PPMTool.Services;
 using Radzen;
 
@@ -45,9 +46,9 @@ namespace PPMTool.Pages
         private double saturdayHours;
         private double sundayHours;
         private double totalHours;
-        private int entryMinimum = 0;
-        private double entryStep = 0.25;
-        private Dictionary<string, string> dayColours = new Dictionary<string, string>
+        private readonly int entryMinimum = 0;
+        private readonly double entryStep = 0.25;
+        private readonly Dictionary<string, string> dayColours = new Dictionary<string, string>
         {
             { "mon", "var(--rz-grid-foot-background-color)" },
             { "wed", "var(--rz-grid-foot-background-color)" },
@@ -55,13 +56,30 @@ namespace PPMTool.Pages
             { "sat", "var(--rz-warning-lighter)" },
             { "sun", "var(--rz-warning-lighter)" }
         };
-        private TimesheetStatus newStatus;
+        private TimesheetStatus? newStatus;
         private Timesheet previousTimesheet;
         private Timesheet nextTimesheet;
         private WorkloadModelChange currentWLM;
         private WLMWeeklyDataChartItem wlmChartItem;
         private double totalFTEForTimesheet;
         private string timesheetHelpUrl = null;
+        private bool allowTimesheetRefresh = false;
+
+        // Permissions
+        private bool CanEditEntries => timesheet?.IsPermittedToEditEntries(ActiveUser) ?? false;
+        private bool CanReorderTemplate => timesheet?.IsPermittedToReorderTemplate(ActiveUser) ?? false;
+        private bool CanSubmit => timesheet?.IsPermittedToSubmit(ActiveUser) ?? false;
+        private bool CanRetract => timesheet?.IsPermittedToRetract(ActiveUser) ?? false;
+        private bool CanApprove => timesheet?.IsPermittedToApprove(ActiveUser) ?? false;
+        private bool CanReject => timesheet?.IsPermittedToReject(ActiveUser) ?? false;
+        private bool CanDelete => timesheet?.IsPermittedToDelete(ActiveUser) ?? false;
+        private bool CanSeeWLM => timesheet?.IsPermittedToSeeWLM(ActiveUser) ?? false;
+        private bool CanRefreshFromTemplate =>
+            CanEditEntries &&
+            timesheet?.Status == TimesheetStatus.Rejected &&
+            allowTimesheetRefresh &&
+            entityToInsert == null &&
+            entityToUpdate == null;
 
         protected override void OnInitialized()
         {
@@ -90,9 +108,6 @@ namespace PPMTool.Pages
             {
                 Debug.WriteLine("** Starting initialisation task...");
 
-                // Only superusers can delete a timesheet
-                EditAuthorised = ActiveUserRoleType == RoleType.Superuser;
-
                 // Handle if the user is not found
                 if (ActiveUser == null)
                 {
@@ -107,7 +122,7 @@ namespace PPMTool.Pages
                 }
 
                 // Check whether this user should have access or not
-                if (timesheet != null && !IsPermittedToViewTimesheetDetailsPage())
+                if (timesheet != null && !timesheet.IsPermittedToView(ActiveUser))
                 {
                     timesheet = null;
                 }
@@ -133,6 +148,7 @@ namespace PPMTool.Pages
                         if (t.StartDate == nextDate) { nextTimesheet = t; }
                     }
 
+                    UpdateTimesheetRefreshAvailability();
                     PopulateDataGridDataSource();
                     UpdateDailyTotals();
 
@@ -141,7 +157,7 @@ namespace PPMTool.Pages
 
                     // Get WLM details of the staff member active at the time of the timesheet
                     Person personWithWLMData = PersonService.GetById(Context, timesheet.Owner.PersonId);
-                    currentWLM = personWithWLMData.GetWorkloadModelOnDateOrDefault(timesheet.StartDate);
+                    currentWLM = personWithWLMData.GetWorkloadModelOnDate(timesheet.StartDate) ?? new WorkloadModelChange();
                     wlmChartItem = WorkloadModelChartHelper.GetWorkloadModelChartData(timesheet.Owner, timesheet.StartDate, new List<Timesheet> { timesheet });
 
                     // Get total hours for the week across all duties
@@ -195,16 +211,18 @@ namespace PPMTool.Pages
         /// </summary>
         private void PopulateDataGridDataSource()
         {
-            if (ActiveUser?.Person?.PersonId == timesheet.Owner.PersonId)
+            if (timesheet.IsOwner(ActiveUser))
             {
-                // Use the staff member's timesheet template for the ordering
-                string templateOrdering = ActiveUser?.Person?.TimesheetTemplateData;
-                dataGridEntities = OrderByTemplate(timesheet, templateOrdering);
+                dataGridEntities = OrderByTemplate(
+                    timesheet,
+                    timesheet.Owner.TimesheetTemplateData);
             }
             else
             {
-                // Order by Duty if Line Manager viewing
-                dataGridEntities = timesheet.TimesheetEntries.OrderBy(x => x.InnateCodeTask.Duty).ToList();
+                dataGridEntities = timesheet.TimesheetEntries
+                    .OrderBy(x => x.InnateCodeTask.Duty)
+                    .ThenBy(x => x.InnateCodeTask.TaskName)
+                    .ToList();
             }
         }
 
@@ -246,6 +264,63 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
+        /// Updates timesheet refresh availability by checking whether a rejected timesheet with template data is
+        /// missing any template task IDs in its current entries.
+        /// </summary>
+        /// <remarks>Refresh is disabled by default and remains disabled unless the timesheet is rejected
+        /// and template task data is present.</remarks>
+        private void UpdateTimesheetRefreshAvailability()
+        {
+            allowTimesheetRefresh = false;
+
+            if (timesheet?.Status != TimesheetStatus.Rejected ||
+                string.IsNullOrWhiteSpace(timesheet.Owner?.TimesheetTemplateData))
+            {
+                return;
+            }
+
+            var templateTaskIds = timesheet.Owner.TimesheetTemplateData
+                .Split('|', StringSplitOptions.RemoveEmptyEntries)
+                .Select(int.Parse)
+                .ToHashSet();
+
+            var existingTaskIds = timesheet.TimesheetEntries
+                .Select(x => x.InnateCodeTaskId)
+                .ToHashSet();
+
+            allowTimesheetRefresh = templateTaskIds.Except(existingTaskIds).Any();
+        }
+
+        /// <summary>
+        /// Adds tasks missing from the current rejected timesheet using the timesheet owner's template.
+        /// Existing entries are retained.
+        /// </summary>
+        private async Task RefreshFromTimesheetTemplateAsync()
+        {
+            TimesheetService.SetupTimesheetFromTemplate(
+                Context,
+                timesheet,
+                timesheet.Owner,
+                InnateCodeService.GetAllTasks(Context),
+                true);
+
+            PopulateDataGridDataSource();
+            UpdateTimesheetRefreshAvailability();
+            UpdateDailyTotals();
+            await LoadInnateCodesAsync();
+            await dataGrid.Reload();
+
+            ShowNotification(new CapXNotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Refreshed",
+                Detail = timesheet.IsOwner(ActiveUser)
+                    ? "Your timesheet task list has been refreshed from your template."
+                    : $"{timesheet.Owner.Name}'s timesheet task list has been refreshed from their template."
+            });
+        }
+
+        /// <summary>
         /// Method tied to the datagrid called when the column sorting icons are clicked.
         /// Uses the data passed to calculate what needs to be ordered and how.
         /// </summary>
@@ -254,7 +329,7 @@ namespace PPMTool.Pages
         {
             IQueryable<TimesheetEntry> query = timesheet.TimesheetEntries.AsQueryable();
 
-            // The ordering of timesheet entries epends on who is logged in 
+            // The ordering of timesheet entries depends on who is logged in 
             // and whose timesheet they are viewing
             if (!string.IsNullOrEmpty(args.OrderBy)) // Sorting link has been clicked
             {
@@ -325,14 +400,22 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
-        /// Should this user be allowed to view the timesheet. Only superusers, the owner or the line manager.
+        /// Determines whether a change to the specified timesheet status is permitted.
         /// </summary>
-        /// <returns></returns>
-        private bool IsPermittedToViewTimesheetDetailsPage()
+        /// <remarks>Permission is evaluated against the corresponding capability flag for each supported
+        /// status. Unsupported statuses are not permitted.</remarks>
+        /// <param name="status">The timesheet status to evaluate.</param>
+        /// <returns><see langword="true"/> if the status change is permitted; otherwise, <see langword="false"/>.</returns>
+        private bool IsPermittedStatusChange(TimesheetStatus? status)
         {
-            return (timesheet?.IsOwner(ActiveUser) ?? false) ||
-                (timesheet?.IsLineManager(ActiveUser) ?? false) ||
-                ActiveUserRoleType == RoleType.Superuser;
+            return status switch
+            {
+                TimesheetStatus.New => CanRetract,
+                TimesheetStatus.Submitted => CanSubmit,
+                TimesheetStatus.Approved => CanApprove,
+                TimesheetStatus.Rejected => CanReject,
+                _ => false
+            };
         }
 
         /// <summary>
@@ -371,7 +454,7 @@ namespace PPMTool.Pages
         /// <summary>
         /// Delete a timesheet with prompt
         /// </summary>
-        private async void DeleteTimesheet()
+        private async Task DeleteTimesheet()
         {
             if (TimesheetId > 0)
             {
@@ -409,113 +492,201 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
-        /// Handle the validation of the timesheet
+        /// Handle the validation and submission of the timesheet.
         /// </summary>
-        private async void HandleValidSubmit()
+        private async Task HandleValidSubmit()
         {
-            // Check if submitting with inactive Task Codes (only if being submitted but not from a rejected state)
-            if (timesheet.TimesheetEntries.Count > 0 && newStatus == TimesheetStatus.Submitted && timesheet.Status != TimesheetStatus.Rejected)
+            // Validate before making any changes
+            if (!IsPermittedStatusChange(newStatus))
             {
-                // Present an error and exit early if trying to book to an inactive task
-                if (timesheet.TimesheetEntries.Any(x => (!x.InnateCodeTask.IsActive || !x.InnateCodeTask.InnateCode.IsActive) && x.TotalHours > 0))
-                {
-                    var inactiveTasksCheck = await DialogService.Alert(
-                        $"You cannot submit a timesheet which uses an inactive activity or task." +
-                        $"If you need a code to be reactivated then contact your project manager to organise this.",
-                        "Booked to Inactive Code"
-                    ) ?? false;
-                    return;
-                }
-            }
-
-            // Prompt to change of status
-            var confirmed = await DialogService.Confirm($"By continuing you will change the status of this timesheet to \"{newStatus}\".", "Change Timesheet Status") ?? false;
-
-            if (!confirmed) return;
-
-            // Set status variables
-            var oldStatus = timesheet.Status;
-            timesheet.Status = newStatus;
-
-            // Reset error message
-            ClearErrorMessage();
-
-            // Validation on minimum hours etc. and show a status message
-            if ((timesheet.Status == TimesheetStatus.Submitted || SubmittingAsSelfApprover()) && dataGridEntities.Count == 0)
-            {
-                SetErrorMessage(new StatusMessage("You must have at least one entry in your timesheet to submit it!", StatusMessage.MessageType.Error));
-                timesheet.Status = TimesheetStatus.New;
+                SetErrorMessage(new StatusMessage(
+                    "You are not permitted to make this status change.",
+                    StatusMessage.MessageType.Error));
                 return;
             }
 
-            // Decide what to do based on the status of the timesheet (if being submitted or saved or self-approved)
-            if (timesheet.Status == TimesheetStatus.New || timesheet.Status == TimesheetStatus.Submitted || SubmittingAsSelfApprover())
+            if (!await CanChangeStatus())
+                return;
+
+            // Get the value
+            var targetStatus = newStatus!.Value;
+
+            // Confirm the status change
+            var confirmed = await DialogService.Confirm(
+                $"By continuing you will change the status of this timesheet to \"{targetStatus.ToNiceString()}\".",
+                "Change Timesheet Status") ?? false;
+
+            if (!confirmed) return;
+
+            // Get rejection note if required
+            var rejectionNote = string.Empty;
+            if (targetStatus == TimesheetStatus.Rejected)
             {
-                // Reset the timesheet entries on the model
-                timesheet.TimesheetEntries.Clear();
-
-                // Take a copy as the datagrid entities will change inside a foreach loop
-                var temp = dataGridEntities.ToList();
-                Debug.WriteLine($"** {temp.Count} items in the datagrid");
-
-                // Add the timesheet entries from the datagrid to the timesheet model
-                foreach (var entry in temp)
-                {
-                    // If a timesheet entry has no hours associated with it then
-                    // delete it from the database and do not add it to the model
-                    if (entry.TotalHours == 0 && (timesheet.Status == TimesheetStatus.Submitted || SubmittingAsSelfApprover()))
-                    {
-                        LogInformation($"Removing blank timesheet entry from DB for {entry.GetSensibleObjectName()}...");
-                        TimesheetService.DeleteEntry(Context, entry, false);
-                    }
-                    else
-                    {
-                        Debug.WriteLine($"** Adding entry {entry.GetSensibleObjectName()} to timesheet");
-                        timesheet.TimesheetEntries.Add(entry);
-                    }
-                }
+                // Present the dialog and handle button clicks
+                var (confirmedRejection, note) = await ShowRejectionNoteDialog();
+                if (!confirmedRejection) return;
+                rejectionNote = note;
             }
 
-            // Set status changed information
-            if (timesheet.Status != TimesheetStatus.New || oldStatus == TimesheetStatus.Submitted)
+            // Store status and update the current timesheet model
+            var oldStatus = timesheet.Status;
+            timesheet.Status = targetStatus;
+
+            // Reset the errors
+            ClearErrorMessage();
+
+            // A submitted timesheet must contain at least one entry
+            if (IsSubmitting() && dataGridEntities.Count == 0)
             {
-                timesheet.DateStatusChanged = DateTime.Now;
-                timesheet.StatusChangedBy = ActiveUser?.Person;
+                SetErrorMessage(new StatusMessage(
+                    "You must have at least one entry in your timesheet to submit it!",
+                    StatusMessage.MessageType.Error));
+
+                timesheet.Status = oldStatus;
+                return;
             }
 
-            // Save to database
-            LogInformation($"Saving timesheet {timesheet.CreatedDate.ToShortDateString()} for {timesheet.Owner.Name}. New status = {timesheet.Status.ToNiceString()}...");
+            // Update the timesheet entries in the database if submitting
+            if (IsSubmitting())
+                UpdateTimesheetEntries();
+
+            // Set the status change details if applicable
+            SetStatusChangeDetails(oldStatus);
+
+            // Save
+            LogInformation(
+                $"Saving timesheet {timesheet.CreatedDate.ToShortDateString()} for {timesheet.Owner.Name}. " +
+                $"New status = {timesheet.Status.ToNiceString()}...");
+
             TimesheetService.Update(Context, timesheet);
-            await TimesheetService.GetIssueCountAsync(Context, ActiveUser?.Person?.PersonId ?? 0);
 
-            // Send an email to the Line Manager if status change is due to user changing their own timesheet
-            // but not for retractions
-            if (timesheet.Owner == ActiveUser?.Person && oldStatus != TimesheetStatus.Submitted)
-            {
-                Debug.Write("** Sending an email to the Line Manager...");
+            // Send notifications
+            SendStatusChangeNotification(oldStatus, rejectionNote);
 
-                // Fire and forget the send request
-                _ = EmailService.SendTimesheetSubmissionEmailNotificationAsync(ActiveUser?.Person, timesheet);
-            }
-
-            // Only navigate away if the status is new as this means the save button has been clicked
+            // Saving leaves us on the page; status changes return to the list
             if (timesheet.Status != TimesheetStatus.New)
             {
                 Navigation.NavigateTo("timesheets");
+                return;
             }
 
-            // Refresh the data grid
             await dataGrid.Reload();
             StateHasChanged();
         }
 
         /// <summary>
-        /// Check whether the active user is a self approver of this timesheet and has just changed the status to Approved
+        /// Send an email notification to the relevant parties based on the status change of the timesheet.
+        /// </summary>
+        /// <param name="oldStatus"></param>
+        /// <param name="rejectionNote"></param>
+        private void SendStatusChangeNotification(
+            TimesheetStatus oldStatus,
+            string rejectionNote)
+        {
+            // User submitted their own timesheet
+            if (timesheet.Status == TimesheetStatus.Submitted &&
+                oldStatus != TimesheetStatus.Submitted &&
+                !timesheet.IsLineManager(ActiveUser))
+            {
+                Debug.WriteLine("** Sending an email to the Line Manager...");
+
+                _ = EmailService.SendTimesheetSubmissionEmailNotificationAsync(
+                    timesheet.Owner,
+                    timesheet);
+            }
+
+            // Someone else rejected the owner's timesheet
+            if (timesheet.Status == TimesheetStatus.Rejected &&
+                timesheet.Owner != ActiveUser?.Person)
+            {
+                Debug.WriteLine("** Sending an email to the Timesheet Owner...");
+
+                _ = EmailService.SendTimesheetRejectionEmailNotificationAsync(
+                    timesheet,
+                    rejectionNote);
+            }
+        }
+
+        /// <summary>
+        /// Set the date and user for the status change if applicable
+        /// </summary>
+        /// <param name="oldStatus"></param>
+        private void SetStatusChangeDetails(TimesheetStatus oldStatus)
+        {
+            if (timesheet.Status == TimesheetStatus.New &&
+                oldStatus != TimesheetStatus.Submitted)
+            {
+                return;
+            }
+
+            timesheet.DateStatusChanged = DateTime.Now;
+            timesheet.StatusChangedBy = ActiveUser?.Person;
+        }
+
+        /// <summary>
+        /// Check whether the timesheet can be submitted based on whether it contains any inactive tasks or activities
         /// </summary>
         /// <returns></returns>
-        private bool SubmittingAsSelfApprover()
+        private async Task<bool> CanChangeStatus()
         {
-            return timesheet.IsSelfApprover(ActiveUser) && timesheet.Status == TimesheetStatus.Approved;
+            // Inactive codes are checked when submitting, except when
+            // resubmitting a previously rejected timesheet.
+            if (newStatus != TimesheetStatus.Submitted ||
+                timesheet.Status == TimesheetStatus.Rejected ||
+                timesheet.TimesheetEntries.Count == 0)
+            {
+                return true;
+            }
+
+            var hasInactiveTask = timesheet.TimesheetEntries.Any(x =>
+                (!x.InnateCodeTask.IsActive || !x.InnateCodeTask.InnateCode.IsActive) &&
+                x.TotalHours > 0);
+
+            // Exit early if we are OK on task active status
+            if (!hasInactiveTask) return true;
+
+            await DialogService.Alert(
+                "You cannot submit a timesheet which uses an inactive activity or task. " +
+                "If you need a code to be reactivated then contact your project manager to organise this.",
+                "Booked to Inactive Code");
+
+            return false;
+        }
+
+        /// <summary>
+        /// Check whether the timesheet is being submitted (or resubmitted after being rejected)
+        /// </summary>
+        /// <returns></returns>
+        private bool IsSubmitting()
+        {
+            return timesheet.Status == TimesheetStatus.Submitted;
+        }
+
+        /// <summary>
+        /// Update the timesheet entries in the database based on the current state of the datagrid.
+        /// This method clears the existing entries in the timesheet and adds the current entries from the datagrid, removing any blank entries if the timesheet is being submitted.
+        /// </summary>
+        private void UpdateTimesheetEntries()
+        {
+            timesheet.TimesheetEntries.Clear();
+
+            // Take a copy because dataGridEntities may change during processing
+            var entries = dataGridEntities.ToList();
+
+            Debug.WriteLine($"** {entries.Count} items in the datagrid");
+
+            foreach (var entry in entries)
+            {
+                if (entry.TotalHours == 0 && IsSubmitting())
+                {
+                    LogInformation($"Removing blank timesheet entry from DB for {entry.GetSensibleObjectName()}...");
+                    TimesheetService.DeleteEntry(Context, entry, false);
+                    continue;
+                }
+
+                Debug.WriteLine($"** Adding entry {entry.GetSensibleObjectName()} to timesheet");
+                timesheet.TimesheetEntries.Add(entry);
+            }
         }
 
         /// <summary>
@@ -574,15 +745,30 @@ namespace PPMTool.Pages
         {
             LogInformation($"Add row to database for <{entity?.GetSensibleObjectName()}>");
             TimesheetService.AddEntry(Context, entity);
-            TimesheetService.AddToTemplate(Context, ActiveUser?.Person, entity.InnateCodeTask);
 
-            ShowNotification(new CapXNotificationMessage
+            if (timesheet.IsOwner(ActiveUser))
             {
-                Severity = NotificationSeverity.Success,
-                Summary = "Updated",
-                Detail = "Your timesheet template has been updated. The added task row will show when you next create a new timesheet."
-            });
+                TimesheetService.AddToTemplate(Context, timesheet.Owner, entity.InnateCodeTask);
+
+                ShowNotification(new CapXNotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Updated",
+                    Detail = "Your timesheet template has been updated. The added task row will show when you next create a new timesheet."
+                });
+            }
+            else
+            {
+                ShowNotification(new CapXNotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "Task added",
+                    Detail = "The task row has been added to this timesheet."
+                });
+            }
+
             LoadInnateCodesAsync().GetAwaiter().GetResult();
+            UpdateTimesheetRefreshAvailability();
         }
 
         /// <summary>
@@ -640,23 +826,32 @@ namespace PPMTool.Pages
         /// <returns></returns>
         protected override async Task DeleteRow(TimesheetEntry entity)
         {
-            bool confirmDeletion = await DialogService.Confirm($"This task will be removed from your timesheet template. If you want the task to still be added to future timesheets automatically (but just don't need it for this one) then just leave it empty when you submit the timesheet.",
-                   "Delete Task Row") ?? false;
-            if (confirmDeletion)
-            {
-                TimesheetService.DeleteFromTemplate(Context, ActiveUser?.Person, entity.InnateCodeTask);
-                TimesheetService.DeleteEntry(Context, entity);
-                await base.DeleteRow(entity);
-                UpdateDailyTotals();
-                await LoadInnateCodesAsync();
+            var ownerEditing = timesheet.IsOwner(ActiveUser);
+            var message = ownerEditing
+                ? "This task will be removed from your timesheet template. If you want it to remain on future timesheets, leave the row empty instead."
+                : $"This task will be removed from {timesheet.Owner.Name}'s current timesheet. Their timesheet template will not be changed.";
 
-                ShowNotification(new CapXNotificationMessage
-                {
-                    Severity = NotificationSeverity.Error,
-                    Summary = "Task removed",
-                    Detail = "The task row has been removed from your template and will no longer show by default when creating a new timesheet."
-                });
-            }
+            var confirmed = await DialogService.Confirm(message, "Delete Task Row") ?? false;
+            if (!confirmed)
+                return;
+
+            if (ownerEditing)
+                TimesheetService.DeleteFromTemplate(Context, timesheet.Owner, entity.InnateCodeTask);
+
+            TimesheetService.DeleteEntry(Context, entity);
+            await base.DeleteRow(entity);
+            UpdateDailyTotals();
+            await LoadInnateCodesAsync();
+            UpdateTimesheetRefreshAvailability();
+
+            ShowNotification(new CapXNotificationMessage
+            {
+                Severity = ownerEditing ? NotificationSeverity.Error : NotificationSeverity.Success,
+                Summary = "Task removed",
+                Detail = ownerEditing
+                    ? "The task row has been removed from your template and will no longer appear by default on new timesheets."
+                    : "The task row has been removed from this timesheet. The owner's template has not been changed."
+            });
         }
 
         /// <summary>
@@ -702,7 +897,9 @@ namespace PPMTool.Pages
             if (args.Column.Property == "IsInTemplate" && args.Data.IsInTemplate == true)
             {
                 style = "background-color: var(--rz-panel-menu-item-2nd-level-active-background-color);";
-                title = "Task is part of your template";
+                title = timesheet.IsOwner(ActiveUser)
+                    ? "Task is part of your template"
+                    : "Task is part of the timesheet owner's template";
             }
 
             // Apply styling
@@ -790,7 +987,7 @@ namespace PPMTool.Pages
         /// is only so we can return and reload the correct page that we came from
         /// </summary>
         /// <param name="timesheet"></param>
-        private async void ReorderTimesheetTemplate(Timesheet timesheet)
+        private async Task ReorderTimesheetTemplate(Timesheet timesheet)
         {
             await DialogService.OpenAsync<ReorderTimesheet>("Drag and drop tasks to reorder them",
                new Dictionary<string, object>()
@@ -806,7 +1003,32 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
-        /// Callback which runs when the form closes
+        /// Show the dialog to input a rejection note
+        /// </summary>
+        /// <returns>A tuple containing the status and the note.</returns>
+        private async Task<(bool, string)> ShowRejectionNoteDialog()
+        {
+            var status = false;
+            var note = string.Empty;
+
+            // Show dialog and pass back the data in the callback
+            var dialog = await DialogService.OpenAsync<TimesheetRejectedNoteComponent>($"Reject Timesheet for Week {timesheet.StartDate.ToShortDateString()}",
+               new Dictionary<string, object>()
+               {
+                   {
+                       nameof(TimesheetRejectedNoteComponent.OnNoteSubmitted), (Action<bool, string>)((submitted, text) => { status = submitted; note = text; })
+                   }
+               },
+               new DialogOptions()
+               {
+                   ShowClose = false,
+                   Width = "50%"
+               });
+            return (status, note);
+        }
+
+        /// <summary>
+        /// Callback which runs when the template edit form closes
         /// </summary>
         private void FormClosedHandler()
         {
