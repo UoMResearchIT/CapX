@@ -29,7 +29,7 @@ SPDX-License-Identifier: apache-2.0
                             <h3>Skill Tags</h3>
                         </div>
                     </div>
-                    <HintComponent Message="@("Add skills to your profile by searching for them in the search box. If the skill tag you want to add is not in the available list then propose to your manager that it be added to the database. If you mark a skill as \"to develop\", managers will try to find suitable assignments where you can develop that skill. If you have stated you have no proficiency in a skill then it is expected that you will mark it as \"to develop\" and a \"last used\" date is not required.")" />
+                    <HintComponent Message="@("Search the skills already on your profile, or add new ones, by typing in the search box: the list below shows your matching skills and the suggestions show matching skills you can add. If the skill tag you want to add is not in the available list then propose to your manager that it be added to the database. If you mark a skill as \"to develop\", managers will try to find suitable assignments where you can develop that skill. If you have stated you have no proficiency in a skill then it is expected that you will mark it as \"to develop\" and a \"last used\" date is not required.")" />
                     @if (ownedTags.Any(x => !x.RecordComplete()))
                     {
                         <hr />
@@ -40,10 +40,13 @@ SPDX-License-Identifier: apache-2.0
                         <div class="col mx-1">
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.Stretch" AlignItems="AlignItems.Center">
                                 <RadzenIcon Icon="search" />
+                                @* Radzen's default minimum is one character, so without MinLength="0",
+                                   OnSearch would not run when the box is emptied and the previous filter would remain *@
                                 <RadzenAutoComplete @bind-Value=@autoCompleteText
-                                                    Placeholder="Search for Skill Tags to Add"
-                                                    FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                                    Data=@availableTags
+                                                    Placeholder="Search Your Skill Tags or Add New Ones"
+                                                    Data=@suggestedTags
+                                                    LoadData=@OnSearch
+                                                    MinLength="0"
                                                     TextProperty="Name"
                                                     Change=@OnChange
                                                     Style="width:100%"
@@ -58,11 +61,15 @@ SPDX-License-Identifier: apache-2.0
                     </div>
                     <div class="row">
                         <div class="col">
+                            @if (ownedTags.Any() && !filteredOwnedTags.Any())
+                            {
+                                <RadzenText TextStyle="TextStyle.Body1" Text="@($"None of your skills match \"{searchText?.Trim()}\".")" />
+                            }
                             <RadzenDataList AllowVirtualization=true
                                             WrapItems="false"
                                             AllowPaging="false"
                                             Style="width:100%;"
-                                            Data="@ownedTags"
+                                            Data="@filteredOwnedTags"
                                             TItem="OwnedSkill">
                                 <Template Context="tag">
                                     <div class="row align-items-center" style="@($"margin: -0.8rem; {(!tag.RecordComplete() ? "background-color: var(--rz-warning-lighter);" : "")}")">
