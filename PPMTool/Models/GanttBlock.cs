@@ -13,12 +13,13 @@ namespace PPMTool.Models
     /// </summary>
     public class GanttBlock : IChartItem
     {
-        public GanttBlock(SubTask t, string groupName, bool isFake = false, Duty duty = Duty.ProjectWork)
+        public GanttBlock(SubTask t, string groupName, bool isFake = false, Duty duty = Duty.ProjectWork, Absence absence = null)
         {
             Task = t;
             PredecessorGroupName = groupName;
             this.isFake = isFake;
             this.BlockDuty = duty;
+            Absence = absence;
         }
 
         /// <summary>
@@ -41,6 +42,11 @@ namespace PPMTool.Models
         /// What duty this task this block aligns to based on the subtask that it relates to.
         /// </summary>
         public Duty BlockDuty { get; private set; }
+
+        /// <summary>
+        /// The absence this block represents, so the chart tooltip can show who is absent. Null for task blocks.
+        /// </summary>
+        public Absence Absence { get; private set; }
 
         public bool IsFake()
         {
