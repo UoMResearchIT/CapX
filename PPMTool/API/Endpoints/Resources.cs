@@ -255,6 +255,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteResourcesResponseDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static IResult AddResources(
@@ -287,6 +288,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UpdateResourceResponseDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static IResult UpdateResource(

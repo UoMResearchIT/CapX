@@ -22,6 +22,7 @@ public static class Users
     /// </summary>
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteUserResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult CreateUser(
