@@ -615,38 +615,26 @@ namespace PPMTool.Pages
             foreach (var taskBlock in taskBlocks)
             {
                 var task = taskBlock.Task;
-                var taskHasAbsence = false;
 
                 foreach (var absence in task.AssignedResources.SelectMany(r => r.Person.Absences))
                 {
-                    // Clip the absence because only the part overlapping this task belongs on its row
                     var absenceEnd = (absence.EndDate ?? task.EndDate).Date;
                     var start = absence.StartDate.Date > task.StartDate.Date ? absence.StartDate.Date : task.StartDate.Date;
                     var end = absenceEnd < task.EndDate.Date ? absenceEnd : task.EndDate.Date;
 
-                    if (start > end) continue;
-
-                    SubTask absenceTask = new()
+                    if (start > end)
                     {
-                        SubTaskId = task.SubTaskId,
-                        Name = task.Name,
-                        StartDate = start,
-                        EndDate = end
-                    };
+                        continue;
+                    }
+
                     blocks.Add(new GanttBlock(
-                        absenceTask,
+                        task,
                         taskBlock.PredecessorGroupName,
                         duty: taskBlock.BlockDuty,
-                        absence: absence
+                        absence: absence,
+                        startDate: start,
+                        endDate: end
                     ));
-                    taskHasAbsence = true;
-                }
-
-                if (!taskHasAbsence)
-                {
-                    // Add a zero-width entry to keep the absence series aligned with the task rows
-                    var empty = new SubTask { Name = task.Name, StartDate = DateTime.Today, EndDate = DateTime.Today };
-                    blocks.Add(new GanttBlock(empty, taskBlock.PredecessorGroupName, true));
                 }
             }
 

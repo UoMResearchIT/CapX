@@ -186,16 +186,16 @@ SPDX-License-Identifier: apache-2.0
                                                          Items="confirmedBlocks"
                                                          Name="Resources Confirmed"
                                                          XValue="@(e => groupLinkedTasks ? e.PredecessorGroupName : e.Task.Name)"
-                                                         YMinValue="@(e => e.Task.StartDate.ToUnixTimeMilliseconds())"
-                                                         YMaxValue="@(e => e.IsFake() ? e.Task.EndDate.ToUnixTimeMilliseconds() : e.Task.EndDate.AddDays(1).ToUnixTimeMilliseconds())"
+                                                         YMinValue="@(e => e.StartDate.ToUnixTimeMilliseconds())"
+                                                         YMaxValue="@(e => e.IsFake() ? e.EndDate.ToUnixTimeMilliseconds() : e.EndDate.AddDays(1).ToUnixTimeMilliseconds())"
                                                          PointColor="@(e => e.BlockDuty != Duty.ProjectWork ? e.BlockDuty.GetBackgroundColourCode(ThemeService.IsDarkTheme()) : ChartItem.GetColourStringPercentage(100 + (int)e.Task.GetPercentageUnmetDemand()))" />
 
                                         <ApexRangeSeries TItem="GanttBlock"
                                                          Items="provisionalBlocks"
                                                          Name="Resources Provisional"
                                                          XValue="@(e => groupLinkedTasks ? e.PredecessorGroupName : e.Task.Name)"
-                                                         YMinValue="@(e => e.Task.StartDate.ToUnixTimeMilliseconds())"
-                                                         YMaxValue="@(e => e.IsFake() ? e.Task.EndDate.ToUnixTimeMilliseconds() : e.Task.EndDate.AddDays(1).ToUnixTimeMilliseconds())"
+                                                         YMinValue="@(e => e.StartDate.ToUnixTimeMilliseconds())"
+                                                         YMaxValue="@(e => e.IsFake() ? e.EndDate.ToUnixTimeMilliseconds() : e.EndDate.AddDays(1).ToUnixTimeMilliseconds())"
                                                          PointColor="@(e => e.BlockDuty != Duty.ProjectWork ? e.BlockDuty.GetBackgroundColourCode(ThemeService.IsDarkTheme()) : ChartItem.GetColourStringPercentage(100 + (int)e.Task.GetPercentageUnmetDemand()))" />
 
                                         @if (absencesEnabled)
@@ -204,8 +204,8 @@ SPDX-License-Identifier: apache-2.0
                                                              Items="absenceBlocks"
                                                              Name="Absence"
                                                              XValue="@(e => groupLinkedTasks ? e.PredecessorGroupName : e.Task.Name)"
-                                                             YMinValue="@(e => e.Task.StartDate.ToUnixTimeMilliseconds())"
-                                                             YMaxValue="@(e => e.IsFake() ? e.Task.EndDate.ToUnixTimeMilliseconds() : e.Task.EndDate.AddDays(1).ToUnixTimeMilliseconds())"
+                                                             YMinValue="@(e => e.StartDate.ToUnixTimeMilliseconds())"
+                                                             YMaxValue="@(e => e.EndDate.AddDays(1).ToUnixTimeMilliseconds())"
                                                              PointColor="@(_ => "var(--rz-info)")" />
                                         }
                                     </ChildContent>
@@ -273,6 +273,13 @@ SPDX-License-Identifier: apache-2.0
                                         <svg width=20 height=20 xmlns="http://www.w3.org/2000/svg"> <circle r="10" cx="10" cy="10" fill="@ChartItem.GetColourStringPercentage(150)" /></svg>
                                         <RadzenText Text="&gt;50%" class="center-text" />
                                     </RadzenStack>
+                                    @if (absencesEnabled)
+                                    {
+                                        <RadzenStack Gap="0.2rem" Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
+                                            <svg width=20 height=20 xmlns="http://www.w3.org/2000/svg"><circle r="10" cx="10" cy="10" fill="var(--rz-info)" /></svg>
+                                            <RadzenText Text="Absence" class="center-text" />
+                                        </RadzenStack>
+                                    }
                                 </RadzenStack>
 
                                 <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
