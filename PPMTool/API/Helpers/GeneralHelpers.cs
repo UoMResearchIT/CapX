@@ -208,7 +208,7 @@ public static class GeneralHelpers
         if (!IsSuperUser(caller))
         {
             logger.LogWarning("API: {Endpoint}: caller {User} is not a Superuser", endpointName, caller.Name);
-            return (false, null, Results.StatusCode(StatusCodes.Status403Forbidden));
+            return (false, null, Results.StatusCode(StatusCodes.Status401Unauthorized));
         }
 
         return (true, caller, null);

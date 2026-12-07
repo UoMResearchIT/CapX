@@ -239,6 +239,7 @@ public static class Projects
     /// </summary>
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteProjectResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult CreateProject(
@@ -278,6 +279,7 @@ public static class Projects
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UpdateProjectResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult UpdateProject(
@@ -316,6 +318,7 @@ public static class Projects
     /// </summary>
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteNotesResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult AddNotes(
@@ -354,31 +357,56 @@ public static class Projects
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<NoteDTO>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult GetNotes(
         PPMToolContext context,
-        ProjectWriteService writeService,
-        SettingsService settingsService,
+        ProjectService projectService,
         ILogger logger,
         HttpContext http,
         [FromQuery] int capxProjectId)
     {
+
         try
         {
-            var (allowed, caller, gateResult) = GeneralHelpers.CheckWriteApiAccess(settingsService, http, logger, "Projects.GetNotes");
-            if (!allowed) return gateResult!;
-
-            var errors = writeService.ValidateNotesGet(context, capxProjectId);
-            if (errors.Count > 0)
+            if (capxProjectId <= 0)
             {
-                logger.LogWarning("API: Projects: get notes validation failed for CapXProjectId {CapXProjectId}: {Errors}", capxProjectId, string.Join("; ", errors));
-                return Results.BadRequest(new WriteErrorDTO(errors));
+                logger.LogWarning("API: GetProjectByCapXProjectId: Invalid ID {ProjectId}", capxProjectId);
+                return Results.BadRequest("ID must be greater than zero.");
             }
 
-            var notes = writeService.GetNotesForCapXProjectId(context, capxProjectId);
-            logger.LogInformation("API: Projects: returned {Count} Note(s) for CapXProjectId {CapXProjectId} to {User}", notes.Count, capxProjectId, caller!.Name);
-            return Results.Json(notes);
+            var caller = GeneralHelpers.GetCurrentUser(http);
+            var canAccess = GeneralHelpers.IsSuperUserOrManager(caller);
+            if (!canAccess)
+            {
+                logger.LogWarning("API: GetProjectByCapXProjectId: Caller does not have permission to access project data.");
+                return Results.Unauthorized();
+            }
+
+            // Try get the project by RTP
+            var project = projectService.GetByRTP(context, capxProjectId)!;
+
+            if (project == null)
+            {
+                logger.LogWarning("API: GetProjectByCapXProjectId: No project found for ID {ProjectId}", capxProjectId);
+                return Results.BadRequest("No project found for the specified ID.");
+            }
+
+            // Get the notes
+            var notes = context.Notes
+                .Where(n => n.Project.ProjectId == project.ProjectId)
+                .Include(n => n.Author).ThenInclude(a => a!.Person)
+                .OrderBy(n => n.CreatedDate)
+                .ToList();
+
+            // Convert to DTOs
+            var notesDTOs = notes.Select(n => new NoteDTO(
+                n.NoteId, capxProjectId, n.Author.CASUserName, n.Author.GetName(),
+                n.HtmlContent, n.CreatedDate, n.EditedDate
+            )).ToList();
+
+            return Results.Json(notesDTOs, statusCode: StatusCodes.Status200OK);
+
         }
         catch (Exception ex)
         {
@@ -392,6 +420,7 @@ public static class Projects
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UpdateNoteResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult UpdateNote(
