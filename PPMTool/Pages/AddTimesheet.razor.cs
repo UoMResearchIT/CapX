@@ -746,6 +746,12 @@ namespace PPMTool.Pages
             LogInformation($"Add row to database for <{entity?.GetSensibleObjectName()}>");
             TimesheetService.AddEntry(Context, entity);
 
+            // Keep the saved row in the grid source so later grid operations can find it.
+            if (!dataGridEntities.Contains(entity))
+            {
+                dataGridEntities.Add(entity);
+            }
+
             if (timesheet.IsOwner(ActiveUser))
             {
                 TimesheetService.AddToTemplate(Context, timesheet.Owner, entity.InnateCodeTask);
