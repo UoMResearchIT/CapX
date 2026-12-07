@@ -57,6 +57,16 @@ namespace PPMTool.Data.Entities
         public string? LastLoggedIn { get; set; }
 
         /// <summary>
+        /// Local date and time when the user acknowledged the current privacy notice.
+        /// </summary>
+        public DateTime? PrivacyNoticeAcknowledgedAt { get; set; }
+
+        /// <summary>
+        /// Date of the privacy notice the user acknowledged, compared for equality with the current notice date.
+        /// </summary>
+        public DateOnly? PrivacyNoticeAcknowledgedDate { get; set; }
+
+        /// <summary>
         /// Comma separated list of email addresses for this user
         /// </summary>
         [Required]
@@ -119,6 +129,21 @@ namespace PPMTool.Data.Entities
                 .Select(e => e.Clean())
                 .Where(e => !string.IsNullOrWhiteSpace(e))
                 .ToList() ?? new List<string>();
+        }
+
+        /// <summary>
+        /// Get the initials from the person's name
+        /// </summary>
+        /// <returns></returns>
+        public string GetInitials()
+        {
+            if (string.IsNullOrWhiteSpace(Name))
+                return string.Empty;
+
+            return string.Concat(
+                Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(part => char.ToUpperInvariant(part[0]))
+            );
         }
     }
 }

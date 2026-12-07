@@ -94,6 +94,38 @@ namespace PPMTool.Data.Enums
 
         [Description("The percentage of the planned cost that can be underclaimed (requested) for a given financial year.")]
         [DefaultSettingValue("10")]
-        UnderclaimedFundsThreshold = 20
+        UnderclaimedFundsThreshold = 20,
+
+        [Description("Default cost value from financial references to be used as the default cost key for resources in the cost estimator when using non-day-rate costing.")]
+        [DefaultSettingValue("")]
+        EstimateCostDefaultCostValueName = 21,
+
+        [Description("Financial reference value to be used to represent recovery target in dashboard  and recovery calculations.")]
+        [DefaultSettingValue("RecoveryTarget")]
+        RecoveryTargetCostValueName = 22,
+
+        [Description("The endpoint for the LLM API driving the AI chat functionality.")]
+        [DefaultSettingValue("")]
+        LLMEndPoint = 23,
+
+        [Description("The model for the LLM API driving the AI chat functionality.")]
+        [DefaultSettingValue("")]
+        LLMModel = 24,
+
+        [Description("Whether the write endpoints (POST and PUT methods) are enabled on the API, along with the notes read beside them. Default: false: Superuser API key required.")]
+        [DefaultSettingValue("false")]
+        WriteApiEndpointsEnabled = 25,
+
+        [Description("Rich-text message displayed in the first-login privacy notice.")]
+        [DefaultSettingValue("<p>Please review the privacy notice for information about how your organisation processes personal data when you use CapX.</p>")]
+        PrivacyNoticeContent = 26,
+
+        [Description("URL of the institution's full privacy notice.")]
+        [DefaultSettingValue("")]
+        PrivacyNoticeUrl = 27,
+
+        [Description("Date of the current privacy notice, in yyyy-MM-dd format. Update this when the notice changes materially.")]
+        [DefaultSettingValue("")]
+        PrivacyNoticeDate = 28
     }
 }

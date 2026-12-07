@@ -39,7 +39,7 @@ namespace PPMTool.Pages
         private ActualsLogic selectedActualsLogic;
         private DateTime? splitDate;
         private double? splitValue;
-        private List<StatusMessage> statusMessages = new List<StatusMessage>();
+        private readonly List<StatusMessage> statusMessages = new List<StatusMessage>();
         private double origProportion = 0;
         private DateTime originalStartDate;
         private DateTime originalEndDate;
@@ -55,6 +55,12 @@ namespace PPMTool.Pages
             if (firstRender)
             {
                 Task.Run(LoadDataAsync);
+            }
+
+            // Re-evaluate the status messages on each render to ensure they are up to date
+            foreach (var message in statusMessages)
+            {
+                message.Update();
             }
 
             Debug.WriteLine($"** SplitTask Page Rendered! Split pending = {Loading} | OriginalTaskComponentId = {originalAddTaskComponent?.TaskModel?.SubTaskId} | NewTaskComponentId = {newAddTaskComponent?.TaskModel?.SubTaskId}");
