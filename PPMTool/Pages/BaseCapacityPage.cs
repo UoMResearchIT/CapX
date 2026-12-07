@@ -650,19 +650,6 @@ namespace PPMTool.Pages
             chosenPeople = await SessionStorage.GetItemAsync<IEnumerable<string>>($"{GetStorageTag()}-chosen-people");
             Debug.WriteLine($"** From session storage: {(chosenPeople != null ? string.Join('|', chosenPeople) : "")}");
 
-            // If there is a query parameter then use it
-            if (FilterPersonId != null)
-            {
-                var matchingPerson = cachedPeople.FirstOrDefault(x => x.PersonId == FilterPersonId);
-                if (matchingPerson != null)
-                {
-                    chosenPeople = new List<string>
-                    {
-                        matchingPerson.Name
-                    };
-                }
-            }
-
             // Check that the boolean flags are not null (i.e. that they exist in session storage) before overwriting defaults
             var temp = await SessionStorage.GetItemAsync<bool?>($"{GetStorageTag()}-include-leavers");
             if (temp != null)
@@ -675,6 +662,32 @@ namespace PPMTool.Pages
                 includeUnFunded = temp ?? false;
             }
             await LoadIncludeFinishedPreferenceAsync();
+
+            // If there is a query parameter then use it
+            if (FilterPersonId != null)
+            {
+                var matchingPerson = cachedPeople.FirstOrDefault(x => x.PersonId == FilterPersonId);
+                if (matchingPerson != null)
+                {
+                    // If the person has left and the user has not chosen to include leavers then show a notification
+                    if (!includeLeavers && matchingPerson.EndDate < DateTime.Today)
+                    {
+                        ShowNotification(new CapXNotificationMessage
+                        {
+                            Severity = NotificationSeverity.Error,
+                            Summary = "Person Not Shown",
+                            Detail = $"{matchingPerson.Name} has left. Turn on Include Leavers to view their capacity."
+                        });
+                    }
+                    else
+                    {
+                        chosenPeople = new List<string>
+                        {
+                            matchingPerson.Name
+                        };
+                    }
+                }
+            }
 
             // Reload dropdowns sources
             await ReloadDropDownSourcesAsync();
