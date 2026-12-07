@@ -178,9 +178,9 @@ SPDX-License-Identifier: apache-2.0
     // Interest can be expressed in projects with unmet demand and withdrawn at any time
     private bool ShowInterestButton => CanExpressInterest && (IsInterested || Project.HasUnmetDemandInWindow());
 
-    protected override void OnInitialized()
+    protected override void OnParametersSet()
     {
-        base.OnInitialized();
+        base.OnParametersSet();
         UpdateCardData();
     }
 
@@ -196,6 +196,10 @@ SPDX-License-Identifier: apache-2.0
         startDate = Project.StartDate;
         endDate = Project.EndDate;
         FormatWindowDates();
+
+        // Clear old values if needed
+        minDemand = 0;
+        maxDemand = 0;
 
         // Special adjustments for unmet demand view
         if (DisplayUnmetDemand)
