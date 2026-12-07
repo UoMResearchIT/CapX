@@ -779,6 +779,9 @@ namespace PPMTool.Pages
         {
             LogInformation($"Update row in database for <{entity?.GetSensibleObjectName()}>");
             TimesheetService.UpdateEntry(Context, entity);
+
+            // Saved hours must be reflected in the column and weekly totals immediately
+            UpdateDailyTotals();
         }
 
         /// <summary>
