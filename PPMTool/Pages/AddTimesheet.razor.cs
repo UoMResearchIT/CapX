@@ -842,6 +842,9 @@ namespace PPMTool.Pages
                 TimesheetService.DeleteFromTemplate(Context, timesheet.Owner, entity.InnateCodeTask);
 
             TimesheetService.DeleteEntry(Context, entity);
+
+            // The grid reloads from this collection, so leave no stale deleted entry behind
+            timesheet.TimesheetEntries.Remove(entity);
             await base.DeleteRow(entity);
             UpdateDailyTotals();
             await LoadInnateCodesAsync();
