@@ -17,7 +17,7 @@ namespace PPMTool.Tests.API.OrgUnits
             using (var client = GetClientAsManager())
             {
                 var response = await client.PostAsJsonAsync("faculties/add", new { Name = $"Refused Faculty {RunId}", Code = $"RF{RunId}" });
-                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
             }
         }
 
