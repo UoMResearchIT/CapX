@@ -141,7 +141,7 @@ SPDX-License-Identifier: apache-2.0
                                     <ApexPointSeries TItem="DemandChartItem"
                                                      Items="demandChartItems"
                                                      SeriesType="@SeriesType.Line"
-                                                     Name="Available capacity"
+                                                     Name="Available Capacity"
                                                      XValue="@(e => e.WeekStart)"
                                                      YValue="@(e => Convert.ToDecimal(e.ProjectFTE))" />
                                 </ChildContent>
@@ -165,28 +165,28 @@ SPDX-License-Identifier: apache-2.0
                                 <ApexPointSeries TItem="DemandChartItem"
                                                  Items="demandChartItems"
                                                  SeriesType="@SeriesType.Line"
-                                                 Name="Staff allocation"
+                                                 Name="Staff Allocation"
                                                  XValue="@(e => e.WeekStart)"
                                                  YValue="@(e => Convert.ToDecimal(e.MetDemandFTE))" />
 
                                 <ApexPointSeries TItem="DemandChartItem"
                                                  Items="demandChartItems"
                                                  SeriesType="@SeriesType.Line"
-                                                 Name="Available capacity"
+                                                 Name="Available Capacity"
                                                  XValue="@(e => e.WeekStart)"
                                                  YValue="@(e => Convert.ToDecimal(e.ProjectFTE))" />
 
                                 <ApexPointSeries TItem="DemandChartItem"
                                                  Items="demandChartItems"
                                                  SeriesType="@SeriesType.Line"
-                                                 Name="Underallocated capacity"
+                                                 Name="Underallocated Capacity"
                                                  XValue="@(e => e.WeekStart)"
                                                  YValue="@(e => Convert.ToDecimal(e.UnderallocationFTE))" />
 
                                 <ApexPointSeries TItem="DemandChartItem"
                                                  Items="demandChartItems"
                                                  SeriesType="@SeriesType.Line"
-                                                 Name="Overallocated demand"
+                                                 Name="Overallocated Demand"
                                                  XValue="@(e => e.WeekStart)"
                                                  YValue="@(e => Convert.ToDecimal(e.OverallocationFTE))" />
 
