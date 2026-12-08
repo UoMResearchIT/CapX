@@ -309,7 +309,7 @@ SPDX-License-Identifier: apache-2.0
                             <RadzenStack Orientation="Radzen.Orientation.Vertical" Style="margin-bottom: 1rem">
                                 <RadzenTextArea @bind-Value="timesheet.Info"
                                                 Placeholder="Add any notes on this timesheet here..."
-                                                Style="width: 100%"
+                                                Style="width: 100%; field-sizing: content"
                                                 Change=@(() => NoteChanged())
                                                 Disabled="@(!CanEditEntries)" />
                             </RadzenStack>
