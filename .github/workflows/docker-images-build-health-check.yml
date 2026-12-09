@@ -51,18 +51,12 @@ jobs:
           curl --fail --silent --show-error http://localhost:${CAPX_HTTP_PORT}/swagger/index.html | grep -q 'swagger'
           echo "API test passed"
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Restore solution
-        run: dotnet restore PPMTool/PPMTool.sln
-
-      - name: Install Playwright
+      # Tests run in the Playwright image with the browsers preinstalled: https://playwright.dev/dotnet/docs/docker
+      # The image version is read from the csproj so it always matches the Microsoft.Playwright.NUnit package
+      - name: Get Playwright version
         run: |
-          dotnet build PPMTool.Tests/PPMTool.Tests.csproj -c Release
-          pwsh PPMTool.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps
+          version=$(grep 'PackageReference Include="Microsoft.Playwright.NUnit"' PPMTool.Tests/PPMTool.Tests.csproj | cut -d '"' -f 4)
+          echo "PLAYWRIGHT_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Run Tests
         env:
@@ -70,7 +64,15 @@ jobs:
           ConnectionStrings__PPMToolContextConnection: Data Source=${{ github.workspace }}/capx-state/PPMTool.db;Cache=Shared;Mode=ReadWriteCreate;
           DbProvider: sqlite
         run: |
-          dotnet test PPMTool.Tests/PPMTool.Tests.csproj -c Release --verbosity normal --logger "console;verbosity=detailed" --no-build
+          docker run --rm --init --ipc=host --user 1001 \
+            --network host \
+            --volume "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
+            --workdir "${GITHUB_WORKSPACE}" \
+            --env TEST_BASE_URL \
+            --env ConnectionStrings__PPMToolContextConnection \
+            --env DbProvider \
+            mcr.microsoft.com/playwright/dotnet:v${PLAYWRIGHT_VERSION}-noble \
+            dotnet test PPMTool.Tests/PPMTool.Tests.csproj -c Release --verbosity normal --logger "console;verbosity=detailed"
 
       - name: Show container logs on failure
         if: failure()
