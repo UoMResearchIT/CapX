@@ -675,7 +675,7 @@ namespace PPMTool.Pages
                         ShowNotification(new CapXNotificationMessage
                         {
                             Severity = NotificationSeverity.Error,
-                            Summary = "Person Not Shown",
+                            Summary = "Unable to Filter",
                             Detail = $"{matchingPerson.Name} has left. Turn on Include Leavers to view their capacity."
                         });
                     }
