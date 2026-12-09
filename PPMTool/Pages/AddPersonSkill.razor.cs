@@ -25,11 +25,7 @@ namespace PPMTool.Pages
         private Person personModel;
         private IEnumerable<SkillTag> availableTags;
         private IList<OwnedSkill> ownedTags = new List<OwnedSkill>();
-        private IList<SkillTag> suggestedTags = new List<SkillTag>();
-        private IList<OwnedSkill> filteredOwnedTags = new List<OwnedSkill>();
-        private string autoCompleteText;
-        // Keep the search filter separate because autoCompleteText does not update until a selection or blur
-        private string searchText;
+        private IEnumerable<int> selectedSkillTagIds = Enumerable.Empty<int>();
 
         protected override void OnParametersSet()
         {
@@ -37,7 +33,6 @@ namespace PPMTool.Pages
 
             Debug.WriteLine($"** Loading owned skills for person {PersonId}");
 
-            // Map entities to checkbox list items
             availableTags = SkillTagService.GetAll(Context).OrderBy(x => x.Name).ToList();
 
             // Assign active user if the parameter is zero
@@ -66,7 +61,7 @@ namespace PPMTool.Pages
                 }
             }
 
-            UpdateTagLists();
+            UpdateSelectedSkillTagIds();
 
             LogInformation($"Viewing skills for {personModel?.Name}");
         }
@@ -83,73 +78,52 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
-        /// Clears the search box and restores the unfiltered skill lists
+        /// Updates the person's owned skills to match the checked dropdown items
         /// </summary>
-        private void ClearSearch()
+        /// <param name="values">The selected skill tag IDs</param>
+        private void OnSelectedSkillTagsChanged(IEnumerable<int> values)
         {
-            autoCompleteText = string.Empty;
-            searchText = string.Empty;
-            UpdateTagLists();
-        }
-
-        /// <summary>
-        /// Filters the owned skills and add suggestions using the text in the skill search box
-        /// </summary>
-        /// <param name="args">args.Filter contains the text entered in the skill search box</param>
-        private void OnSearch(Radzen.LoadDataArgs args)
-        {
-            searchText = args.Filter;
-            UpdateTagLists();
-        }
-
-        /// <summary>
-        /// Filters owned skills and suggests matching tags that are not already owned
-        /// </summary>
-        private void UpdateTagLists()
-        {
-            var filter = searchText?.Trim() ?? string.Empty;
-
-            filteredOwnedTags = ownedTags
-                .Where(x => x.SkillTag.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
+            var selectedIds = values?.ToList() ?? new List<int>();
+            var ownedSkillsToRemove = ownedTags
+                .Where(x => !selectedIds.Contains(x.SkillTag.SkillTagId))
                 .ToList();
 
-            suggestedTags = availableTags
-                .Where(x => x.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
-                .Where(x => !ownedTags.Any(o => o.SkillTag.SkillTagId == x.SkillTagId))
-                .ToList();
-        }
+            foreach (var ownedSkill in ownedSkillsToRemove)
+            {
+                ownedTags.Remove(ownedSkill);
+            }
 
-        /// <summary>
-        /// When the search box is changed
-        /// </summary>
-        /// <param name="args"></param>
-        void OnChange(dynamic args)
-        {
-            var match = availableTags.FirstOrDefault(x => x.Name.Trim() == autoCompleteText.Trim());
-            if (match != null && !ownedTags.Any(x => x.SkillTag.SkillTagId == match.SkillTagId))
+            var skillsToAdd = availableTags
+                .Where(x => selectedIds.Contains(x.SkillTagId) && !IsOwned(x.SkillTagId))
+                .ToList();
+
+            foreach (var skillTag in skillsToAdd)
             {
                 ownedTags.Add(new OwnedSkill
                 {
-                    SkillTag = match,
+                    SkillTag = skillTag,
                     Owner = personModel
                 });
-                ownedTags = ownedTags.OrderBy(x => x.SkillTag.Name).ToList();
-                // Refresh the lists after sorting so the newly added skill appears in the right place
-                ClearSearch();
-                ShowNotification(new CapXNotificationMessage
-                {
-                    Severity = Radzen.NotificationSeverity.Success,
-                    Summary = "Skill Added",
-                    Detail = $"Added \"{match.Name}\" to the skills list -- remember to save your changes to update the person record."
-                });
             }
+
+            ownedTags = ownedTags
+                .OrderBy(x => x.SkillTag.Name)
+                .ToList();
+            UpdateSelectedSkillTagIds();
         }
+
+        private void UpdateSelectedSkillTagIds()
+            => selectedSkillTagIds = ownedTags.Select(x => x.SkillTag.SkillTagId).ToList();
+
+        private bool IsOwned(int skillTagId)
+            => ownedTags.Any(x => x.SkillTag.SkillTagId == skillTagId);
+
 
         /// <summary>
         /// When a skills tag is removed from the data list
         /// </summary>
-        /// <param name="ownedTag"></param>
-        void OnDelete(OwnedSkill ownedTag)
+        /// <param name="ownedTag">The skill to remove</param>
+        private void OnDelete(OwnedSkill ownedTag)
         {
             var match = ownedTags.FirstOrDefault(x => x.SkillTag.SkillTagId == ownedTag.SkillTag.SkillTagId);
             if (match != null)
@@ -157,8 +131,7 @@ namespace PPMTool.Pages
                 LogInformation($"Removing skill tag {ownedTag.SkillTag.Name}");
                 ownedTags.Remove(match);
                 ownedTags = ownedTags.OrderBy(x => x.SkillTag.Name).ToList();
-                // Rebuild the displayed lists to remove this skill and include it in the add suggestions
-                UpdateTagLists();
+                UpdateSelectedSkillTagIds();
             }
         }
 

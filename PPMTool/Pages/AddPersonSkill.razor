@@ -40,36 +40,31 @@ SPDX-License-Identifier: apache-2.0
                         <div class="col mx-1">
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.Stretch" AlignItems="AlignItems.Center">
                                 <RadzenIcon Icon="search" />
-                                @* Radzen's default minimum is one character, so without MinLength="0",
-                                   OnSearch would not run when the box is emptied and the previous filter would remain *@
-                                <RadzenAutoComplete @bind-Value=@autoCompleteText
-                                                    Placeholder="Search Your Skill Tags or Add New Ones"
-                                                    Data=@suggestedTags
-                                                    LoadData=@OnSearch
-                                                    MinLength="0"
-                                                    TextProperty="Name"
-                                                    Change=@OnChange
-                                                    Style="width:100%"
-                                                    Disabled="@(!EditAuthorised)"  />
-                                <RadzenButton ButtonStyle="ButtonStyle.Light"
-                                              Icon="clear"
-                                              Click="@(args => ClearSearch())"
-                                              MouseEnter="@(args => ShowTooltip(args, "Clear"))"
-                                              Disabled=!EditAuthorised />
+                                <RadzenDropDown Data="@availableTags"
+                                                Value="@selectedSkillTagIds"
+                                                ValueChanged="@OnSelectedSkillTagsChanged"
+                                                TValue="IEnumerable<int>"
+                                                ValueProperty="@nameof(SkillTag.SkillTagId)"
+                                                TextProperty="@nameof(SkillTag.Name)"
+                                                Multiple="true"
+                                                AllowSelectAll="false"
+                                                AllowFiltering="true"
+                                                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                                FilterOperator="StringFilterOperator.Contains"
+                                                Placeholder="Search Skill Tags"
+                                                MaxSelectedLabels="3"
+                                                Style="width:100%"
+                                                Disabled="@(!EditAuthorised)">
+                                </RadzenDropDown>
                             </RadzenStack>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col">
-                            @if (ownedTags.Any() && !filteredOwnedTags.Any())
-                            {
-                                <RadzenText TextStyle="TextStyle.Body1" Text="@($"None of your skills match \"{searchText?.Trim()}\".")" />
-                            }
-                            <RadzenDataList AllowVirtualization=true
-                                            WrapItems="false"
+                            <RadzenDataList WrapItems="false"
                                             AllowPaging="false"
                                             Style="width:100%;"
-                                            Data="@filteredOwnedTags"
+                                            Data="@ownedTags"
                                             TItem="OwnedSkill">
                                 <Template Context="tag">
                                     <div class="row align-items-center" style="@($"margin: -0.8rem; {(!tag.RecordComplete() ? "background-color: var(--rz-warning-lighter);" : "")}")">
