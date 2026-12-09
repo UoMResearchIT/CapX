@@ -55,6 +55,24 @@ SPDX-License-Identifier: apache-2.0
                                                 MaxSelectedLabels="3"
                                                 Style="width:100%"
                                                 Disabled="@(!EditAuthorised)">
+                                    <ValueTemplate Context="skillTag">
+                                        @skillTag.Name
+                                    </ValueTemplate>
+                                    <Template Context="skillTag">
+                                        <RadzenStack Orientation="Radzen.Orientation.Horizontal"
+                                                     AlignItems="AlignItems.Center"
+                                                     JustifyContent="JustifyContent.SpaceBetween"
+                                                     Style="width:100%">
+                                            <RadzenText Text="@skillTag.Name" TextStyle="TextStyle.Body1" Style="margin-bottom:0" />
+                                            <RadzenButton ButtonStyle="ButtonStyle.Primary"
+                                                          Size="ButtonSize.Small"
+                                                          Icon="arrow_forward"
+                                                          Click="@(() => GoToSkillAsync(skillTag))"
+                                                          @onclick:stopPropagation="true"
+                                                          MouseEnter="@(args => ShowTooltip(args, "Go to skill"))"
+                                                          Disabled="@(!IsOwned(skillTag.SkillTagId))" />
+                                        </RadzenStack>
+                                    </Template>
                                 </RadzenDropDown>
                             </RadzenStack>
                         </div>
@@ -67,7 +85,7 @@ SPDX-License-Identifier: apache-2.0
                                             Data="@ownedTags"
                                             TItem="OwnedSkill">
                                 <Template Context="tag">
-                                    <div class="row align-items-center" style="@($"margin: -0.8rem; {(!tag.RecordComplete() ? "background-color: var(--rz-warning-lighter);" : "")}")">
+                                    <div id="@GetSkillElementId(tag.SkillTag.SkillTagId)" class="row align-items-center" style="@($"margin: -0.8rem; {(!tag.RecordComplete() ? "background-color: var(--rz-warning-lighter);" : "")}")">
                                         <div class="col">
                                             @if (tag.SkillTag.HasValidWikiLink == LinkCheckState.Success)
                                             {

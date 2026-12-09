@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using PPMTool.Data.Entities;
 using PPMTool.Services;
 
@@ -18,6 +19,9 @@ namespace PPMTool.Pages
 
         [Inject]
         private SkillTagService SkillTagService { get; set; }
+
+        [Inject]
+        private IJSRuntime JSRuntime { get; set; }
 
         [Parameter]
         public int PersonId { get; set; }
@@ -118,6 +122,16 @@ namespace PPMTool.Pages
         private bool IsOwned(int skillTagId)
             => ownedTags.Any(x => x.SkillTag.SkillTagId == skillTagId);
 
+        private static string GetSkillElementId(int skillTagId)
+            => $"skill-{skillTagId}";
+
+        private async Task GoToSkillAsync(SkillTag skillTag)
+        {
+            if (IsOwned(skillTag.SkillTagId))
+            {
+                await JSRuntime.InvokeVoidAsync("scrollToElement", GetSkillElementId(skillTag.SkillTagId));
+            }
+        }
 
         /// <summary>
         /// When a skills tag is removed from the data list
