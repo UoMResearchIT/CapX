@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 namespace PPMTool.Data.Entities
 {
     /// <summary>
-    /// Represents an RSE available for project work
+    /// Represents a person available for project work
     /// </summary>
     public class Person : IComparable
     {
