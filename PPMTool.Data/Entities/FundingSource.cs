@@ -36,7 +36,7 @@ namespace PPMTool.Data.Entities
         public string? Description { get; set; }
 
         /// <summary>
-        /// This is the amount of money available in the funding source for RSE costs
+        /// This is the amount of money available in the funding source for staff costs
         /// </summary>
         [Required]
         [DataType(DataType.Currency)]
