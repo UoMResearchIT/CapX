@@ -50,7 +50,7 @@ namespace PPMTool.Data.Enums
         Paused,
 
         /// <summary>
-        /// Project is in maintenance phase and not under active development but still requires RSE effort
+        /// Project is in maintenance phase and not under active development but still requires staff effort
         /// </summary>
         [BadgeStyle(BadgeStyle.Warning)]
         Maintenance,

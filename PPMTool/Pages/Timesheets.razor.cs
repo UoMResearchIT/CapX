@@ -169,8 +169,11 @@ namespace PPMTool.Pages
                 synopsisEndDate = GetDateForAMonday(2, false); // Weeks in the future
                 synopsisDates = GetSynopsisDates(synopsisStartDate, synopsisEndDate);
 
+                // Keep the active user in the staff list when they are their own line manager.
+                // A superuser viewing all staff should not otherwise see themselves here.
                 foreach (Person p in managedPeople
-                    .Where(p => p.PersonId != ActiveUser?.Person?.PersonId)
+                    .Where(p => p.PersonId != ActiveUser?.Person?.PersonId ||
+                        p.LineManager?.PersonId == ActiveUser?.Person?.PersonId)
                     .OrderBy(p => p.ShortName))
                 {
                     // Get timesheets of the person
