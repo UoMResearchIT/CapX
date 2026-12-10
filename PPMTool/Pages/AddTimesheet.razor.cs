@@ -746,6 +746,12 @@ namespace PPMTool.Pages
             LogInformation($"Add row to database for <{entity?.GetSensibleObjectName()}>");
             TimesheetService.AddEntry(Context, entity);
 
+            // Keep the saved row in the grid source so later grid operations can find it.
+            if (!dataGridEntities.Contains(entity))
+            {
+                dataGridEntities.Add(entity);
+            }
+
             if (timesheet.IsOwner(ActiveUser))
             {
                 TimesheetService.AddToTemplate(Context, timesheet.Owner, entity.InnateCodeTask);
@@ -779,6 +785,9 @@ namespace PPMTool.Pages
         {
             LogInformation($"Update row in database for <{entity?.GetSensibleObjectName()}>");
             TimesheetService.UpdateEntry(Context, entity);
+
+            // Saved hours must be reflected in the column and weekly totals immediately
+            UpdateDailyTotals();
         }
 
         /// <summary>
@@ -839,6 +848,9 @@ namespace PPMTool.Pages
                 TimesheetService.DeleteFromTemplate(Context, timesheet.Owner, entity.InnateCodeTask);
 
             TimesheetService.DeleteEntry(Context, entity);
+
+            // The grid reloads from this collection, so leave no stale deleted entry behind
+            timesheet.TimesheetEntries.Remove(entity);
             await base.DeleteRow(entity);
             UpdateDailyTotals();
             await LoadInnateCodesAsync();
