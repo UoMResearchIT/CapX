@@ -174,7 +174,7 @@ SPDX-License-Identifier: apache-2.0
                                     @* Read-only timesheets avoid disabled form controls to make the UI cleaner *@
                                     @if (CanEditEntries)
                                     {
-                                        <RadzenNumeric TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.MondayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.MondayHours)))" />
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.MondayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.MondayHours)))" />
                                     }
                                     else
                                     {
@@ -197,7 +197,7 @@ SPDX-License-Identifier: apache-2.0
                                 <Template Context="entry">
                                     @if (CanEditEntries)
                                     {
-                                        <RadzenNumeric TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.TuesdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.TuesdayHours)))" />
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.TuesdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.TuesdayHours)))" />
                                     }
                                     else
                                     {
@@ -220,7 +220,7 @@ SPDX-License-Identifier: apache-2.0
                                 <Template Context="entry">
                                     @if (CanEditEntries)
                                     {
-                                        <RadzenNumeric TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.WednesdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.WednesdayHours)))" />
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.WednesdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.WednesdayHours)))" />
                                     }
                                     else
                                     {
@@ -243,7 +243,7 @@ SPDX-License-Identifier: apache-2.0
                                 <Template Context="entry">
                                     @if (CanEditEntries)
                                     {
-                                        <RadzenNumeric TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.ThursdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.ThursdayHours)))" />
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.ThursdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.ThursdayHours)))" />
                                     }
                                     else
                                     {
@@ -266,7 +266,7 @@ SPDX-License-Identifier: apache-2.0
                                 <Template Context="entry">
                                     @if (CanEditEntries)
                                     {
-                                        <RadzenNumeric TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.FridayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.FridayHours)))" />
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.FridayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.FridayHours)))" />
                                     }
                                     else
                                     {
@@ -289,7 +289,7 @@ SPDX-License-Identifier: apache-2.0
                                 <Template Context="entry">
                                     @if (CanEditEntries)
                                     {
-                                        <RadzenNumeric TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.SaturdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.SaturdayHours)))" />
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.SaturdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.SaturdayHours)))" />
                                     }
                                     else
                                     {
@@ -312,7 +312,7 @@ SPDX-License-Identifier: apache-2.0
                                 <Template Context="entry">
                                     @if (CanEditEntries)
                                     {
-                                        <RadzenNumeric TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.SundayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.SundayHours)))" />
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.SundayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.SundayHours)))" />
                                     }
                                     else
                                     {
