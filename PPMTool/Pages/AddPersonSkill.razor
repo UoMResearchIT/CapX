@@ -29,7 +29,7 @@ SPDX-License-Identifier: apache-2.0
                             <h3>Skill Tags</h3>
                         </div>
                     </div>
-                    <HintComponent Message="@("Add skills to your profile by searching for them in the search box. If the skill tag you want to add is not in the available list then propose to your manager that it be added to the database. If you mark a skill as \"to develop\", managers will try to find suitable assignments where you can develop that skill. If you have stated you have no proficiency in a skill then it is expected that you will mark it as \"to develop\" and a \"last used\" date is not required.")" />
+                    <HintComponent Message="@("Use the skill search to add or remove skills from your profile. Checked skills are already on your profile. Use the arrow on a checked skill to jump to its details below. If the skill tag you want to add is not in the available list then propose to your manager that it be added to the database. If you mark a skill as \"to develop\", managers will try to find suitable assignments where you can develop that skill. If you have stated you have no proficiency in a skill then it is expected that you will mark it as \"to develop\" and a \"last used\" date is not required.")" />
                     @if (ownedTags.Any(x => !x.RecordComplete()))
                     {
                         <hr />
@@ -40,32 +40,53 @@ SPDX-License-Identifier: apache-2.0
                         <div class="col mx-1">
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" Gap="0.5rem" JustifyContent="JustifyContent.Stretch" AlignItems="AlignItems.Center">
                                 <RadzenIcon Icon="search" />
-                                <RadzenAutoComplete @bind-Value=@autoCompleteText
-                                                    Placeholder="Search for Skill Tags to Add"
-                                                    FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                                    Data=@availableTags
-                                                    TextProperty="Name"
-                                                    Change=@OnChange
-                                                    Style="width:100%"
-                                                    Disabled="@(!EditAuthorised)"  />
-                                <RadzenButton ButtonStyle="ButtonStyle.Light"
-                                              Icon="clear"
-                                              Click="@(args => ClearSearch())"
-                                              MouseEnter="@(args => ShowTooltip(args, "Clear"))"
-                                              Disabled=!EditAuthorised />
+                                <RadzenDropDown Data="@availableTags"
+                                                Value="@selectedSkillTagIds"
+                                                ValueChanged="@OnSelectedSkillTagsChanged"
+                                                TValue="IEnumerable<int>"
+                                                ValueProperty="@nameof(SkillTag.SkillTagId)"
+                                                TextProperty="@nameof(SkillTag.Name)"
+                                                Multiple="true"
+                                                AllowSelectAll="false"
+                                                AllowFiltering="true"
+                                                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                                FilterOperator="StringFilterOperator.Contains"
+                                                Placeholder="Search Skill Tags"
+                                                MaxSelectedLabels="3"
+                                                SelectedItemsText="skills"
+                                                Style="width:100%"
+                                                Disabled="@(!EditAuthorised)">
+                                    <ValueTemplate Context="skillTag">
+                                        @skillTag.Name
+                                    </ValueTemplate>
+                                    <Template Context="skillTag">
+                                        <RadzenStack Orientation="Radzen.Orientation.Horizontal"
+                                                     AlignItems="AlignItems.Center"
+                                                     JustifyContent="JustifyContent.SpaceBetween"
+                                                     Style="width:100%">
+                                            <RadzenText Text="@skillTag.Name" TextStyle="TextStyle.Body1" Style="margin-bottom:0" />
+                                            <RadzenButton ButtonStyle="ButtonStyle.Primary"
+                                                          Size="ButtonSize.Small"
+                                                          Icon="arrow_forward"
+                                                          Click="@(() => GoToSkillAsync(skillTag))"
+                                                          @onclick:stopPropagation="true"
+                                                          MouseEnter="@(args => ShowTooltip(args, "Go to skill"))"
+                                                          Disabled="@(!IsOwned(skillTag.SkillTagId))" />
+                                        </RadzenStack>
+                                    </Template>
+                                </RadzenDropDown>
                             </RadzenStack>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col">
-                            <RadzenDataList AllowVirtualization=true
-                                            WrapItems="false"
+                            <RadzenDataList WrapItems="false"
                                             AllowPaging="false"
                                             Style="width:100%;"
                                             Data="@ownedTags"
                                             TItem="OwnedSkill">
                                 <Template Context="tag">
-                                    <div class="row align-items-center" style="@($"margin: -0.8rem; {(!tag.RecordComplete() ? "background-color: var(--rz-warning-lighter);" : "")}")">
+                                    <div id="@GetSkillElementId(tag.SkillTag.SkillTagId)" class="row align-items-center" style="@($"margin: -0.8rem; {(!tag.RecordComplete() ? "background-color: var(--rz-warning-lighter);" : "")}")">
                                         <div class="col">
                                             @if (tag.SkillTag.HasValidWikiLink == LinkCheckState.Success)
                                             {

@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using PPMTool.Data.Entities;
 using PPMTool.Services;
 
@@ -19,13 +20,16 @@ namespace PPMTool.Pages
         [Inject]
         private SkillTagService SkillTagService { get; set; }
 
+        [Inject]
+        private IJSRuntime JSRuntime { get; set; }
+
         [Parameter]
         public int PersonId { get; set; }
 
         private Person personModel;
         private IEnumerable<SkillTag> availableTags;
         private IList<OwnedSkill> ownedTags = new List<OwnedSkill>();
-        private string autoCompleteText;
+        private IEnumerable<int> selectedSkillTagIds = Enumerable.Empty<int>();
 
         protected override void OnParametersSet()
         {
@@ -33,7 +37,6 @@ namespace PPMTool.Pages
 
             Debug.WriteLine($"** Loading owned skills for person {PersonId}");
 
-            // Map entities to checkbox list items
             availableTags = SkillTagService.GetAll(Context).OrderBy(x => x.Name).ToList();
 
             // Assign active user if the parameter is zero
@@ -62,6 +65,8 @@ namespace PPMTool.Pages
                 }
             }
 
+            UpdateSelectedSkillTagIds();
+
             LogInformation($"Viewing skills for {personModel?.Name}");
         }
 
@@ -77,43 +82,62 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
-        /// Simply clear the search box
+        /// Updates the person's owned skills to match the checked dropdown items
         /// </summary>
-        private void ClearSearch()
+        /// <param name="values">The selected skill tag IDs</param>
+        private void OnSelectedSkillTagsChanged(IEnumerable<int> values)
         {
-            autoCompleteText = string.Empty;
-        }
+            var selectedIds = values?.ToList() ?? new List<int>();
+            var ownedSkillsToRemove = ownedTags
+                .Where(x => !selectedIds.Contains(x.SkillTag.SkillTagId))
+                .ToList();
 
-        /// <summary>
-        /// When the search box is changed
-        /// </summary>
-        /// <param name="args"></param>
-        void OnChange(dynamic args)
-        {
-            var match = availableTags.FirstOrDefault(x => x.Name.Trim() == autoCompleteText.Trim());
-            if (match != null && !ownedTags.Any(x => x.SkillTag.SkillTagId == match.SkillTagId))
+            foreach (var ownedSkill in ownedSkillsToRemove)
+            {
+                ownedTags.Remove(ownedSkill);
+            }
+
+            var skillsToAdd = availableTags
+                .Where(x => selectedIds.Contains(x.SkillTagId) && !IsOwned(x.SkillTagId))
+                .ToList();
+
+            foreach (var skillTag in skillsToAdd)
             {
                 ownedTags.Add(new OwnedSkill
                 {
-                    SkillTag = match,
+                    SkillTag = skillTag,
                     Owner = personModel
                 });
-                ClearSearch();
-                ownedTags = ownedTags.OrderBy(x => x.SkillTag.Name).ToList();
-                ShowNotification(new CapXNotificationMessage
-                {
-                    Severity = Radzen.NotificationSeverity.Success,
-                    Summary = "Skill Added",
-                    Detail = $"Added \"{match.Name}\" to the skills list -- remember to save your changes to update the person record."
-                });
+            }
+
+            ownedTags = ownedTags
+                .OrderBy(x => x.SkillTag.Name)
+                .ToList();
+            UpdateSelectedSkillTagIds();
+        }
+
+        private void UpdateSelectedSkillTagIds()
+            => selectedSkillTagIds = ownedTags.Select(x => x.SkillTag.SkillTagId).ToList();
+
+        private bool IsOwned(int skillTagId)
+            => ownedTags.Any(x => x.SkillTag.SkillTagId == skillTagId);
+
+        private static string GetSkillElementId(int skillTagId)
+            => $"skill-{skillTagId}";
+
+        private async Task GoToSkillAsync(SkillTag skillTag)
+        {
+            if (IsOwned(skillTag.SkillTagId))
+            {
+                await JSRuntime.InvokeVoidAsync("scrollToElement", GetSkillElementId(skillTag.SkillTagId));
             }
         }
 
         /// <summary>
         /// When a skills tag is removed from the data list
         /// </summary>
-        /// <param name="ownedTag"></param>
-        void OnDelete(OwnedSkill ownedTag)
+        /// <param name="ownedTag">The skill to remove</param>
+        private void OnDelete(OwnedSkill ownedTag)
         {
             var match = ownedTags.FirstOrDefault(x => x.SkillTag.SkillTagId == ownedTag.SkillTag.SkillTagId);
             if (match != null)
@@ -121,6 +145,7 @@ namespace PPMTool.Pages
                 LogInformation($"Removing skill tag {ownedTag.SkillTag.Name}");
                 ownedTags.Remove(match);
                 ownedTags = ownedTags.OrderBy(x => x.SkillTag.Name).ToList();
+                UpdateSelectedSkillTagIds();
             }
         }
 
