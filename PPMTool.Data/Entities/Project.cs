@@ -89,7 +89,7 @@ namespace PPMTool.Data.Entities
         public string? ScrumProjectLink { get; set; }
 
         /// <summary>
-        /// Link to the RSE request document on SharePoint
+        /// Link to the request document on SharePoint
         /// </summary>
         [Required]
         [DataType(DataType.Url)]
