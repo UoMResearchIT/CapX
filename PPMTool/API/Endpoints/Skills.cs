@@ -115,6 +115,7 @@ public static class Skills
     /// </summary>
     /// <param name="context"></param>
     /// <param name="logger"></param>
+    /// <param name="skillTagService"></param>
     /// <param name="includeLeavers">Whether to include former staff in the data</param>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<PersonSkillsDTO>))]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
