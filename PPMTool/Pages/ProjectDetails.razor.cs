@@ -90,7 +90,7 @@ namespace PPMTool.Pages
         private List<ChartHelper.WeeklyTaskEffort> burnUpChartSource;
         private ApexChartOptions<GanttBlock> ganttChartOptions;
         private ApexChartOptions<ChartHelper.WeeklyTaskEffort> burnUpChartOptions;
-        private bool groupLinkedTasks;
+        private bool groupLinkedTasks = true;
         private ApexChart<GanttBlock> scheduleChart;
         private bool loadingBurnUpChart = false;
         IEnumerable<Person> resources = new List<Person>();
@@ -373,6 +373,11 @@ namespace PPMTool.Pages
             if (firstRender)
             {
                 Debug.WriteLine("** [Project Details] After Render - first render!");
+
+                // Load the swtich state from session storage
+                groupLinkedTasks = await SessionStorage.GetItemAsync<bool?>($"{GetStorageTag()}-group-linked") ?? true;
+                StateHasChanged();
+                Debug.WriteLine($"** Loaded from session storage Group Linked = {groupLinkedTasks}");
 
                 // Create a reference to self in JS
                 await JS.InvokeVoidAsync("setDotNetReference", DotNetObjectReference.Create(this));
@@ -727,12 +732,16 @@ namespace PPMTool.Pages
         /// Handler for switching the group linked tasks option
         /// </summary>
         /// <param name="value"></param>
-        private void GroupTasksChanged(bool value)
+        private async Task GroupTasksChanged(bool value)
         {
+            groupLinkedTasks = value;
+            await SessionStorage.SetItemAsync($"{GetStorageTag()}-group-linked", value);
+
+            // Now update the chart axis limits as switching between grouped and ungrouped doesn't auto update properly
             UpdateScheduleChartAxisLimits();
 
             // Redraw the chart
-            scheduleChart?.RenderAsync();
+            await scheduleChart?.RenderAsync();
         }
 
         /// <summary>
