@@ -77,6 +77,7 @@ SPDX-License-Identifier: apache-2.0
     private int totalRowsOnChart;
     private Dictionary<Person, IEnumerable<SkillTag>> matchedSkills;
     private List<Person> interestedPeople;
+    private List<int> peopleWantingToDevelop;
 
     protected override void OnInitialized()
     {
@@ -193,6 +194,14 @@ SPDX-License-Identifier: apache-2.0
                 .Include(x => x.WorkloadModelChanges)
                 .Where(x => x.InterestedProjects.Any(project => project.ProjectId == TaskModel.OwningProject.ProjectId))
                 .ToList();
+
+            // People who have marked one of the required skills as one they would like to develop
+            var requiredSkillIds = (TaskModel.SkillsRequired ?? new List<SkillTag>()).Select(x => x.SkillTagId).ToList();
+            peopleWantingToDevelop = context.OwnedSkills
+                .Where(x => x.FavouriteSkill && requiredSkillIds.Contains(x.SkillTag.SkillTagId))
+                .Select(x => x.Owner.PersonId)
+                .Distinct()
+                .ToList();
             IEnumerable<Person> candidatePeople;
 
             // Different logic for leadership vs non-leadership tasks when getting candidate people
@@ -223,13 +232,19 @@ SPDX-License-Identifier: apache-2.0
             var startDate = TaskModel.StartDate.Date;
             var endDate = TaskModel.EndDate.Date;
 
-            // Just consider those employed during the task
+            // Just consider those employed during the task, ordered so interested people come first,
+            // then those wanting to develop a required skill, then everybody else
             var matchingPeopleEmployedDuringTask = candidatePeople
-                .Where(x => x.StartDate.Date <= endDate && (x.EndDate == null || x.EndDate.Value.Date >= startDate));
+                .Where(x => x.StartDate.Date <= endDate && (x.EndDate == null || x.EndDate.Value.Date >= startDate))
+                .OrderBy(x => GetSuggestionGroup(x))
+                .ThenBy(x => x.Name)
+                .ToList();
 
             // Go through the people
             foreach (var person in matchingPeopleEmployedDuringTask)
             {
+                var chartLabel = GetChartLabel(person);
+
                 // Add to dictionary of skill matches
                 matchedSkills.Add(person, SkillTagService.GetAllMatchedSkillsForPerson(context, TaskModel.SkillsRequired, person.PersonId));
 
@@ -292,7 +307,7 @@ SPDX-License-Identifier: apache-2.0
                     {
                         return GetColourOfBlock(value1, value2, isHatched);
                     },
-                    person.Name,
+                    chartLabel,
                     startDate,
                     endDate,
                     person,
@@ -344,7 +359,8 @@ SPDX-License-Identifier: apache-2.0
                             fteFunctionValue,
                             fteFunctionValue,
                             (value1, value2, isHatched) => GetColourOfBlock(value1, value2, isHatched),
-                            p => GenerateTooltipMessages(p)
+                            p => GenerateTooltipMessages(p),
+                            chartLabel
                         );
                     },
                     tooltipMessageFormatter: assignments =>
@@ -383,6 +399,41 @@ SPDX-License-Identifier: apache-2.0
                 StateHasChanged();
             });
         });
+    }
+
+    /// <summary>
+    /// The groups suggested people fall into, in the order they are shown on the chart
+    /// </summary>
+    private enum SuggestionGroup
+    {
+        Interested,
+        ToDevelop,
+        Other
+    }
+
+    /// <summary>
+    /// Which group a suggested person belongs to
+    /// </summary>
+    /// <param name="person"></param>
+    /// <returns></returns>
+    private SuggestionGroup GetSuggestionGroup(Person person)
+    {
+        if (interestedPeople.Any(x => x.PersonId == person.PersonId)) return SuggestionGroup.Interested;
+        if (peopleWantingToDevelop.Contains(person.PersonId)) return SuggestionGroup.ToDevelop;
+        return SuggestionGroup.Other;
+    }
+
+    /// <summary>
+    /// The chart axis label for a person, which shows the group they belong to
+    /// </summary>
+    /// <param name="person"></param>
+    /// <returns></returns>
+    private string GetChartLabel(Person person)
+    {
+        var group = GetSuggestionGroup(person);
+        if (group == SuggestionGroup.Interested) return $"{person.Name} (interested)";
+        if (group == SuggestionGroup.ToDevelop) return $"{person.Name} (to develop)";
+        return person.Name;
     }
 
     /// <summary>
