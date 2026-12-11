@@ -621,6 +621,7 @@ namespace PPMTool.Helpers
         /// <param name="value2FromWLMFunction"></param>
         /// <param name="colourFunction"></param>
         /// <param name="tooltipMessageGenerator"></param>
+        /// <param name="label">Chart axis label for the blocks, defaults to the person's name</param>
         /// <returns></returns>
         public static IEnumerable<ChartItem> FillGapsBetweenChartItemsFromWorkloadModels(
             Person person,
@@ -630,10 +631,12 @@ namespace PPMTool.Helpers
             Func<WorkloadModelChange, double> value1FromWLMFunction,
             Func<WorkloadModelChange, double> value2FromWLMFunction,
             Func<double, double, bool, string> colourFunction,
-            Func<Person, string> tooltipMessageGenerator = null
+            Func<Person, string> tooltipMessageGenerator = null,
+            string label = null
         )
         {
             var blocks = new List<ChartItem>();
+            label ??= person.Name;
 
             // Get any workload model changes in force at the beginning of, or during, the window
             var changes = wlmChanges.Where(x => x.ChangeDate < endDate).ToList();
@@ -673,7 +676,7 @@ namespace PPMTool.Helpers
             if (changes.Count == 0)
             {
                 blocks.Add(
-                    new ChartItem(colourFunction(value1FromWLMFunction(null), value2FromWLMFunction(null), false), person.Name, startDate, endDate,
+                    new ChartItem(colourFunction(value1FromWLMFunction(null), value2FromWLMFunction(null), false), label, startDate, endDate,
                         value1FromWLMFunction(null), value2FromWLMFunction(null), false, tooltipMessageGenerator != null ? tooltipMessageGenerator(person) : null
                     )
                 );
@@ -701,7 +704,7 @@ namespace PPMTool.Helpers
                 // First period uses the initial values up to the first change after the window begins or the end
                 // of the window if there isn't any changes after
                 blocks.Add(
-                    new ChartItem(colourFunction(value1, value2, false), person.Name, startDate, changesAfter.FirstOrDefault()?.ChangeDate ?? endDate,
+                    new ChartItem(colourFunction(value1, value2, false), label, startDate, changesAfter.FirstOrDefault()?.ChangeDate ?? endDate,
                         value1, value2, false, tooltipMessageGenerator != null ? tooltipMessageGenerator(person) : null
                     )
                 );
@@ -711,7 +714,7 @@ namespace PPMTool.Helpers
                 {
                     // If the last change then use query end date for block end otherwise it is date of next change
                     blocks.Add(
-                        new ChartItem(colourFunction(value1FromWLMFunction(changesAfter[i]), value2FromWLMFunction(changesAfter[i]), false), person.Name, changesAfter[i].ChangeDate,
+                        new ChartItem(colourFunction(value1FromWLMFunction(changesAfter[i]), value2FromWLMFunction(changesAfter[i]), false), label, changesAfter[i].ChangeDate,
                             i == changesAfter.Count - 1 ? endDate : changesAfter[i + 1].ChangeDate,
                             value1FromWLMFunction(changesAfter[i]), value2FromWLMFunction(changesAfter[i]), false,
                             tooltipMessageGenerator != null ? tooltipMessageGenerator(person) : null
