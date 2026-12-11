@@ -24,11 +24,19 @@ namespace PPMTool.Pages
         private List<GraphSearchItem> availableNodes = new();
         private string selectedNodeId;
         private DotNetObjectReference<SkillsGraph> dotNetReference;
+        private int? lastAppliedSkillTagId;
 
         /// <summary>
         /// Represents a searchable graph node.
         /// </summary>
         private sealed record GraphSearchItem(string Id, string Name, string Type);
+
+        /// <summary>
+        /// Optional skill to focus on when navigating to the graph.
+        /// </summary>
+        [Parameter]
+        [SupplyParameterFromQuery(Name = "skillTagId")]
+        public int? SkillTagId { get; set; }
 
         protected override async Task OnInitializedAsync()
         {
@@ -52,30 +60,46 @@ namespace PPMTool.Pages
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             await base.OnAfterRenderAsync(firstRender);
+            if (people.Count == 0) return;
 
-            if (!firstRender || graphRendered || people.Count == 0) return;
+            // Initialise the graph only once
+            if (!graphRendered)
+            {
+                var nodes = people
+                    .Select(p => new GraphNode($"person:{p.Person.PersonId}", p.Person.Name, "person"))
+                    .Concat(people.SelectMany(p => p.SkillTags)
+                        .DistinctBy(s => s.SkillTagId)
+                        .Select(s => new GraphNode($"skill:{s.SkillTagId}", s.Name, "skill")))
+                    .ToList();
 
-            var nodes = people
-                .Select(p => new GraphNode($"person:{p.Person.PersonId}", p.Person.Name, "person"))
-                .Concat(people.SelectMany(p => p.SkillTags)
-                    .DistinctBy(s => s.SkillTagId)
-                    .Select(s => new GraphNode($"skill:{s.SkillTagId}", s.Name, "skill")))
-                .ToList();
+                var edges = people
+                    .SelectMany(p => p.SkillTags.Select(s => new GraphEdge(
+                        $"edge:{p.Person.PersonId}:{s.SkillTagId}",
+                        $"person:{p.Person.PersonId}",
+                        $"skill:{s.SkillTagId}")))
+                    .ToList();
 
-            var edges = people
-                .SelectMany(p => p.SkillTags.Select(s => new GraphEdge(
-                    $"edge:{p.Person.PersonId}:{s.SkillTagId}",
-                    $"person:{p.Person.PersonId}",
-                    $"skill:{s.SkillTagId}")))
-                .ToList();
+                await JSRuntime.InvokeVoidAsync("skillsGraph.render", "skills-graph", nodes, edges);
 
-            await JSRuntime.InvokeVoidAsync("skillsGraph.render", "skills-graph", nodes, edges);
+                // Register this component for JavaScript callbacks
+                dotNetReference ??= DotNetObjectReference.Create(this);
+                await JSRuntime.InvokeVoidAsync("skillsGraph.setDotNetReference", dotNetReference);
+                graphRendered = true;
+            }
 
-            // Register this component for JavaScript callbacks
-            dotNetReference ??= DotNetObjectReference.Create(this);
-            await JSRuntime.InvokeVoidAsync("skillsGraph.setDotNetReference", dotNetReference);
+            // Apply URL selection when the requested skill changes
+            if (SkillTagId.HasValue && SkillTagId != lastAppliedSkillTagId)
+            {
+                var nodeId = $"skill:{SkillTagId.Value}";
 
-            graphRendered = true;
+                if (availableNodes.Any(x => x.Id == nodeId))
+                {
+                    selectedNodeId = nodeId;
+                    await JSRuntime.InvokeVoidAsync("skillsGraph.selectNode", nodeId);
+                    lastAppliedSkillTagId = SkillTagId;
+                    StateHasChanged();
+                }
+            }
         }
 
         /// <summary>

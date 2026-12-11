@@ -19,6 +19,7 @@ SPDX-License-Identifier: apache-2.0
                 <h1>Manage Skills</h1>
             </div>
             <div class="col-auto py-2 align-items-center">
+                <RadzenButton Text="Skills Graph" Icon="hub" Click="@(() => Navigation.NavigateTo("skillsgraph"))" Disabled="@(Loading)" />
                 <RadzenButton Text="Verify" Icon="cloud_done" Click="@VerifyControlledNamesAsync" Disabled="@(entityToInsert != null || Loading || !EditAuthorised)" />
                 <RadzenButton Text="Add" Icon="add" Click="@InsertRow" Disabled="@(entityToInsert != null || Loading || !EditAuthorised)" />
             </div>
@@ -92,6 +93,7 @@ SPDX-License-Identifier: apache-2.0
                         <Template Context="tag">
                             <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Class="m-1" Click="@(args => EditRow(tag))" @onclick:stopPropagation="true" MouseEnter="@(args => ShowTooltip(args, "Edit"))" Disabled="@(Loading || !EditAuthorised)" />
                             <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Class="m-1" Click="@(args => DeleteRow(tag))" @onclick:stopPropagation="true" MouseEnter="@(args => ShowTooltip(args, "Delete"))" Disabled="@(Loading || !EditAuthorised)"  />
+                            <RadzenButton Icon="hub" ButtonStyle="ButtonStyle.Primary" Class="m-1" Click="@(args => Navigation.NavigateTo($"skillsgraph?skillTagId={tag.SkillTagId}"))" @onclick:stopPropagation="true" MouseEnter="@(args => ShowTooltip(args, "Show on Skills Graph"))" Disabled="@(Loading)" />
                         </Template>
                         <EditTemplate Context="tag">
                             <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Class="m-1" Click="@(args => SaveRow(tag))" MouseEnter="@(args => ShowTooltip(args, "Save"))" />
