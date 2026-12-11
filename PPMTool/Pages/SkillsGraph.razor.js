@@ -5,9 +5,271 @@
 // JavaScript for SkillsGraph component
 window.skillsGraph = {
     instance: null,
+    originalPositions: new Map(),
+    focusedNode: null,
+    originalViewport: null,
+    restoreTimer: null,
+    focusTimer: null,
+    animationToken: 0,
+
+    // Layout configuration
+    config: {
+        peoplePerRing: 20,
+        personRingSpacing: 125,
+        skillSpacingX: 145,
+        skillSpacingY: 90,
+        focusSpacingX: 145,
+        focusSpacingY: 110,
+        focusDuration: 450,
+        restoreDelay: 500,
+        padding: 50
+    },
+
+    // Calculate a compact hexagonal arrangement for skills
+    calculateSkillPositions: function (skills) {
+        const positions = new Map();
+        const count = skills.length;
+        if (!count) return { positions, radius: 0 };
+
+        const { skillSpacingX: dx, skillSpacingY: dy } = this.config;
+
+        // Generate staggered grid positions and select the closest to the centre
+        const extent = Math.ceil(Math.sqrt(count)) + 2;
+        const candidates = [];
+
+        for (let row = -extent; row <= extent; row++) {
+            for (let col = -extent; col <= extent; col++) {
+                const x = (col + (Math.abs(row) % 2) * 0.5) * dx;
+                const y = row * dy;
+                candidates.push({ x, y, distance: x * x + y * y });
+            }
+        }
+
+        candidates.sort((a, b) => a.distance - b.distance);
+
+        // Most commonly held skills go nearest the centre
+        skills.forEach((skill, index) => {
+            positions.set(skill.id(), { x: candidates[index].x, y: candidates[index].y });
+        });
+
+        // Account for the actual node dimensions when calculating the boundary
+        const radius = Math.max(...candidates.slice(0, count)
+            .map(p => Math.hypot(p.x, p.y))) + 80;
+
+        return { positions, radius };
+    },
+
+    // Arrange people in staggered rings outside the skills
+    calculatePersonPositions: function (people, innerRadius) {
+        const positions = new Map();
+        const { peoplePerRing, personRingSpacing } = this.config;
+
+        // Start sufficiently far outside the skills area
+        const startRadius = innerRadius + 100;
+        const rings = Math.ceil(people.length / peoplePerRing);
+
+        for (let ring = 0; ring < rings; ring++) {
+            const start = ring * peoplePerRing;
+            const group = people.slice(start, start + peoplePerRing);
+            const radius = startRadius + ring * personRingSpacing;
+
+            group.forEach((person, index) => {
+                const angle = -Math.PI / 2 +
+                    (2 * Math.PI * (index + (ring % 2) * 0.5)) / group.length;
+
+                positions.set(person.id(), {
+                    x: radius * Math.cos(angle),
+                    y: radius * Math.sin(angle)
+                });
+            });
+        }
+
+        return positions;
+    },
+
+    // Calculate the resting positions of the entire graph
+    calculateLayout: function (cy) {
+        const people = cy.nodes('[type="person"]').toArray();
+        const skills = cy.nodes('[type="skill"]').toArray();
+
+        // Place the most commonly held skills centrally
+        skills.sort((a, b) => b.degree() - a.degree());
+
+        // Sort people alphabetically for consistent positioning
+        people.sort((a, b) => a.data('label').localeCompare(b.data('label')));
+
+        const skillLayout = this.calculateSkillPositions(skills);
+        const personPositions = this.calculatePersonPositions(people, skillLayout.radius);
+
+        this.originalPositions = new Map([
+            ...skillLayout.positions,
+            ...personPositions
+        ]);
+
+        return this.originalPositions;
+    },
+
+    // Calculate compact positions for a focused neighbourhood
+    calculateFocusPositions: function (node, neighbours) {
+        const positions = new Map();
+        const { focusSpacingX: dx, focusSpacingY: dy } = this.config;
+        const centre = node.position();
+
+        // Use a staggered grid around the selected node
+        const count = neighbours.length;
+        const extent = Math.ceil(Math.sqrt(count)) + 2;
+        const candidates = [];
+
+        for (let row = -extent; row <= extent; row++) {
+            for (let col = -extent; col <= extent; col++) {
+                const x = (col + (Math.abs(row) % 2) * 0.5) * dx;
+                const y = row * dy;
+
+                // Leave the centre free for the selected node
+                if (Math.abs(x) < dx && Math.abs(y) < dy) continue;
+
+                candidates.push({ x, y, distance: x * x + y * y });
+            }
+        }
+
+        candidates.sort((a, b) => a.distance - b.distance);
+
+        neighbours.forEach((neighbour, index) => {
+            positions.set(neighbour.id(), {
+                x: centre.x + candidates[index].x,
+                y: centre.y + candidates[index].y
+            });
+        });
+
+        return positions;
+    },
+
+    // Highlight and animate the selected node's neighbourhood
+    focusNode: function (node) {
+        const cy = this.instance;
+        if (!cy) return;
+
+        clearTimeout(this.restoreTimer);
+        clearTimeout(this.focusTimer);
+        const token = ++this.animationToken;
+
+        this.focusedNode = node.id();
+        if (!this.originalViewport) {
+            this.originalViewport = {
+                zoom: cy.zoom(),
+                pan: { ...cy.pan() }
+            };
+        }
+
+        const connected = node.closedNeighborhood();
+        const neighbours = node.neighborhood().nodes().toArray();
+        const positions = this.calculateFocusPositions(node, neighbours);
+
+        // Fade unrelated elements
+        cy.batch(() => {
+            cy.elements().addClass('dimmed');
+            connected.removeClass('dimmed').addClass('highlighted');
+        });
+
+        // Stop any existing animations
+        cy.nodes().stop();
+        cy.stop();
+
+        // Bring connected nodes towards the selected node
+        neighbours.forEach(neighbour => {
+            neighbour.animate({
+                position: positions.get(neighbour.id())
+            }, {
+                duration: this.config.focusDuration,
+                easing: 'ease-out-cubic'
+            });
+        });
+
+        // Once nodes have moved, zoom to show the compact neighbourhood
+        this.focusTimer = setTimeout(() => {
+            if (token !== this.animationToken || !this.instance || this.focusedNode !== node.id()) return;
+
+            const viewport = cy.getElementById(node.id()).closedNeighborhood();
+
+            cy.animate({
+                fit: {
+                    eles: viewport,
+                    padding: 20
+                }
+            }, {
+                duration: 400,
+                easing: 'ease-out-cubic'
+            });
+        }, this.config.focusDuration + 30);
+    },
+
+    // Schedule restoration after the pointer leaves the focused area
+    scheduleRestore: function () {
+        clearTimeout(this.restoreTimer);
+
+        this.restoreTimer = setTimeout(() => {
+            this.restoreGraph();
+        }, this.config.restoreDelay);
+    },
+
+    // Restore the original graph layout and viewport
+    restoreGraph: function () {
+        const cy = this.instance;
+        if (!cy || !this.focusedNode) return;
+
+        clearTimeout(this.restoreTimer);
+        clearTimeout(this.focusTimer);
+        ++this.animationToken;
+
+        const viewport = this.originalViewport;
+        this.focusedNode = null;
+        this.originalViewport = null;
+
+        // Stop existing animations
+        cy.nodes().stop();
+        cy.stop();
+
+        // Restore all nodes to their original positions
+        cy.nodes().forEach(node => {
+            const position = this.originalPositions.get(node.id());
+
+            if (position) {
+                node.animate({
+                    position: position
+                }, {
+                    duration: this.config.focusDuration,
+                    easing: 'ease-out-cubic'
+                });
+            }
+        });
+
+        // Restore the user's previous viewport
+        if (viewport) {
+            cy.animate({
+                zoom: viewport.zoom,
+                pan: viewport.pan
+            }, {
+                duration: this.config.focusDuration,
+                easing: 'ease-out-cubic'
+            });
+        }
+
+        // Restore normal styling
+        cy.batch(() => {
+            cy.elements().removeClass('dimmed highlighted');
+        });
+    },
 
     render: function (containerId, nodes, edges) {
-        if (this.instance) this.instance.destroy();
+        this.destroy();
+
+        // Read colours from the current Radzen theme
+        const theme = getComputedStyle(document.documentElement);
+        const primaryColour = theme.getPropertyValue('--rz-primary').trim();
+        const secondaryColour = theme.getPropertyValue('--rz-secondary').trim();
+        const onPrimaryColour = theme.getPropertyValue('--rz-on-primary').trim();
+        const onSecondaryColour = theme.getPropertyValue('--rz-on-secondary').trim();
+        const edgeColour = theme.getPropertyValue('--rz-text-body1-color').trim();
 
         this.instance = cytoscape({
             container: document.getElementById(containerId),
@@ -20,9 +282,9 @@ window.skillsGraph = {
                     selector: 'node[type="person"]',
                     style: {
                         'shape': 'ellipse',
-                        'background-color': '#343a40',
+                        'background-color': primaryColour,
                         'label': 'data(label)',
-                        'color': '#ffffff',
+                        'color': onPrimaryColour,
                         'text-valign': 'center',
                         'font-size': 12,
                         'width': 90,
@@ -35,9 +297,9 @@ window.skillsGraph = {
                     selector: 'node[type="skill"]',
                     style: {
                         'shape': 'ellipse',
-                        'background-color': '#008b8b',
+                        'background-color': secondaryColour,
                         'label': 'data(label)',
-                        'color': '#ffffff',
+                        'color': onSecondaryColour,
                         'text-valign': 'center',
                         'font-size': 11,
                         'width': 110,
@@ -49,44 +311,98 @@ window.skillsGraph = {
                 {
                     selector: 'edge',
                     style: {
-                        'width': 1,
-                        'line-color': '#adb5bd',
-                        'opacity': 0.5,
-                        'curve-style': 'bezier'
+                        'width': 1.5,
+                        'line-color': edgeColour,
+                        'opacity': 0.35,
+                        'curve-style': 'straight'
+                    }
+                },
+                {
+                    selector: '.dimmed',
+                    style: {
+                        'opacity': 0.05,
+                        'text-opacity': 0.05
+                    }
+                },
+                {
+                    selector: '.highlighted',
+                    style: {
+                        'opacity': 1,
+                        'text-opacity': 1,
+                        'border-width': 3,
+                        'border-color': theme.getPropertyValue('--rz-warning').trim(),
+                        'z-index': 999
+                    }
+                },
+                {
+                    selector: 'edge.highlighted',
+                    style: {
+                        'width': 2.5,
+                        'opacity': 0.9,
+                        'line-color': edgeColour
                     }
                 }
             ],
-            layout: {
-                name: 'cose',
-                animate: true,
-                animationDuration: 1000,
-                animationEasing: 'ease-out',
-                fit: true,
-                padding: 50,
+            layout: { name: 'preset', fit: false },
+            wheelSensitivity: 0.8,
+            autoungrabify: true
+        });
 
-                // Spread nodes apart and reduce overlap
-                nodeRepulsion: () => 100000,
-                nodeOverlap: 40,
-                idealEdgeLength: () => 200,
-                edgeElasticity: () => 100,
+        const cy = this.instance;
 
-                // Reduce the tendency to collapse towards the centre
-                gravity: 0.15,
+        // Calculate and apply the custom resting layout
+        const positions = this.calculateLayout(cy);
 
-                // Allow the layout more time to settle
-                numIter: 3000,
+        cy.nodes().positions(node => positions.get(node.id()));
+        cy.fit(cy.elements(), this.config.padding);
 
-                // Start with random positions
-                randomize: true
-            },
-            wheelSensitivity: 0.8
+        // Click a node to select it, click again to deselect
+        cy.on('tap', 'node', event => {
+            const node = event.target;
+
+            // Clicking the selected node restores the graph
+            if (this.focusedNode === node.id()) {
+                this.restoreGraph();
+                return;
+            }
+
+            // If another node is selected, restore its positions before switching
+            if (this.focusedNode) {
+                clearTimeout(this.focusTimer);
+                clearTimeout(this.restoreTimer);
+                ++this.animationToken;
+
+                cy.nodes().stop();
+                cy.stop();
+                cy.nodes().positions(n => this.originalPositions.get(n.id()));
+
+                this.focusedNode = null;
+                // Keep the original viewport so we can restore it later
+            }
+
+            this.focusNode(node);
+        });
+
+        // Click the background to deselect
+        cy.on('tap', event => {
+            if (event.target === cy && this.focusedNode) {
+                this.restoreGraph();
+            }
         });
     },
 
     destroy: function () {
+        clearTimeout(this.restoreTimer);
+        clearTimeout(this.focusTimer);
+        ++this.animationToken;
+
         if (this.instance) {
             this.instance.destroy();
             this.instance = null;
         }
+
+        this.originalPositions.clear();
+        this.focusedNode = null;
+        this.originalViewport = null;
     }
 };
