@@ -15,17 +15,17 @@ window.skillsGraph = {
     // Layout configuration
     config: {
         peoplePerRing: 20,
-        personRingSpacing: 125,
-        skillSpacingX: 145,
-        skillSpacingY: 90,
-        focusSpacingX: 145,
-        focusSpacingY: 110,
+        personRingSpacing: 105,
+        skillSpacingX: 125,
+        skillSpacingY: 75,
+        focusSpacingX: 130,
+        focusSpacingY: 90,
         focusDuration: 450,
         restoreDelay: 500,
         padding: 50
     },
 
-    // Calculate a compact hexagonal arrangement for skills
+    // Assign skills alphabetically, starting nearest the centre
     calculateSkillPositions: function (skills) {
         const positions = new Map();
         const count = skills.length;
@@ -59,19 +59,17 @@ window.skillsGraph = {
         return { positions, radius };
     },
 
-    // Arrange people in staggered rings outside the skills
+    // Arrange people alphabetically clockwise, starting with the outermost ring
     calculatePersonPositions: function (people, innerRadius) {
         const positions = new Map();
         const { peoplePerRing, personRingSpacing } = this.config;
-
-        // Start sufficiently far outside the skills area
-        const startRadius = innerRadius + 100;
         const rings = Math.ceil(people.length / peoplePerRing);
+        const startRadius = innerRadius + 75;
 
         for (let ring = 0; ring < rings; ring++) {
             const start = ring * peoplePerRing;
             const group = people.slice(start, start + peoplePerRing);
-            const radius = startRadius + ring * personRingSpacing;
+            const radius = startRadius + (rings - ring - 1) * personRingSpacing;
 
             group.forEach((person, index) => {
                 const angle = -Math.PI / 2 +
@@ -92,8 +90,8 @@ window.skillsGraph = {
         const people = cy.nodes('[type="person"]').toArray();
         const skills = cy.nodes('[type="skill"]').toArray();
 
-        // Place the most commonly held skills centrally
-        skills.sort((a, b) => b.degree() - a.degree());
+        // Arrange skills alphabetically, starting at the centre
+        skills.sort((a, b) => a.data('label').localeCompare(b.data('label')));
 
         // Sort people alphabetically for consistent positioning
         people.sort((a, b) => a.data('label').localeCompare(b.data('label')));
@@ -366,18 +364,24 @@ window.skillsGraph = {
                 return;
             }
 
-            // If another node is selected, restore its positions before switching
+            // If another node is selected, reset everything before switching
             if (this.focusedNode) {
                 clearTimeout(this.focusTimer);
                 clearTimeout(this.restoreTimer);
                 ++this.animationToken;
 
-                cy.nodes().stop();
-                cy.stop();
+                cy.nodes().stop(true);
+                cy.stop(true);
+
+                // Restore all nodes to their original positions
                 cy.nodes().positions(n => this.originalPositions.get(n.id()));
 
+                // Clear previous highlighting
+                cy.batch(() => {
+                    cy.elements().removeClass('dimmed highlighted');
+                });
+
                 this.focusedNode = null;
-                // Keep the original viewport so we can restore it later
             }
 
             this.focusNode(node);
