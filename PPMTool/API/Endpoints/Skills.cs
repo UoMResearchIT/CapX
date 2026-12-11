@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using PPMTool.API.DTOs;
 using PPMTool.API.Helpers;
 using PPMTool.Data.Context;
+using PPMTool.Services;
 
 namespace PPMTool.API.Endpoints;
 
@@ -121,42 +122,23 @@ public static class Skills
     public static async Task<IResult> GetAllPeopleWithSkillTagsAsync(
         PPMToolContext context,
         ILogger logger,
+        SkillTagService skillTagService,
         [FromQuery] bool includeLeavers = false)
     {
         try
         {
-            // Load all OwnedSkills with related Owner and SkillTag in one query
-            var ownedSkills = await context.OwnedSkills
-                .AsNoTracking()
-                .Include(x => x.Owner)
-                .Include(x => x.SkillTag)
-                .ToListAsync();
+            var people = await skillTagService.GetAllPeopleWithSkillTagsAsync(context, includeLeavers);
 
-            // Check for filter flag
-            if (!includeLeavers)
-            {
-                ownedSkills = ownedSkills
-                    .Where(x => x.Owner.IsCurrentStaff())
-                    .ToList();
-            }
-
-            if (ownedSkills == null || !ownedSkills.Any())
+            if (people.Count == 0)
             {
                 logger.LogWarning("API: GetAllPeopleWithSkillTags: No owned skills found!");
                 return Results.NotFound();
             }
 
-            // Use LINQ to group and map directly to the new DTO structure
-            var results = ownedSkills
-                .GroupBy(os => os.Owner.Name)
-                .Select(group => new PersonSkillsDTO(
-                    Name: group.Key,
-                    Skills: group.Select(os => new SkillTagDTO(
-                        SkillTagId: os.SkillTag.SkillTagId,
-                        Name: os.SkillTag.Name
-                    ))
-                ))
-                .ToList();
+            var results = people.Select(person => new PersonSkillsDTO(
+                person.Person.Name,
+                person.SkillTags.Select(skill => new SkillTagDTO(skill.SkillTagId, skill.Name))
+            )).ToList();
 
             logger.LogInformation("API: GetAllPeopleWithSkillTags: People Count = {Count}", results.Count);
             return Results.Json(results);

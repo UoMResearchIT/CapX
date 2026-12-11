@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using PPMTool.Data.Context;
 using PPMTool.Data.Entities;
 using PPMTool.Data.Enums;
+using PPMTool.Models;
 
 namespace PPMTool.Services
 {
@@ -278,6 +279,33 @@ namespace PPMTool.Services
         internal async Task<List<SkillTag>> GetAllPendingAsync(PPMToolContext context)
         {
             return await context.SkillTags.Where(x => x.HasValidWikiLink == LinkCheckState.Pending).ToListAsync();
+        }
+
+        /// <summary>
+        /// Get all skill tags grouped by person.
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="includeLeavers">Whether to include former staff</param>
+        /// <returns></returns>
+        public async Task<List<PersonSkills>> GetAllPeopleWithSkillTagsAsync(PPMToolContext context, bool includeLeavers = false)
+        {
+            var ownedSkills = await context.OwnedSkills
+                .AsNoTracking()
+                .Include(x => x.Owner)
+                .Include(x => x.SkillTag)
+                .ToListAsync();
+
+            if (!includeLeavers)
+                ownedSkills = ownedSkills.Where(x => x.Owner.IsCurrentStaff()).ToList();
+
+            return ownedSkills
+                .GroupBy(x => x.Owner.PersonId)
+                .Select(g => new PersonSkills
+                {
+                    Person = g.First().Owner,
+                    SkillTags = g.Select(x => x.SkillTag).DistinctBy(x => x.SkillTagId).ToList()
+                })
+                .ToList();
         }
     }
 }

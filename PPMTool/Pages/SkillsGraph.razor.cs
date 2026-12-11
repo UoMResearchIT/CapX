@@ -2,32 +2,27 @@
 //
 // SPDX-License-Identifier: apache-2.0
 
-using Microsoft.EntityFrameworkCore;
-using PPMTool.API.DTOs;
+using Microsoft.AspNetCore.Components;
+using PPMTool.Models;
+using PPMTool.Services;
 
 namespace PPMTool.Pages
 {
     public partial class SkillsGraph : BasePage
     {
-        private List<PersonSkillsDTO> people = [];
+        [Inject]
+        private SkillTagService SkillTagService { get; set; }
+
+        private List<PersonSkills> people = new();
 
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
 
-            var ownedSkills = await Context.OwnedSkills
-                .AsNoTracking()
-                .Include(x => x.Owner)
-                .Include(x => x.SkillTag)
-                .ToListAsync();
+            // Get people with their associated skill tags from the service
+            people = await SkillTagService.GetAllPeopleWithSkillTagsAsync(Context);
 
-            people = ownedSkills
-                .Where(x => x.Owner.IsCurrentStaff())
-                .GroupBy(x => x.Owner.Name)
-                .Select(g => new PersonSkillsDTO(
-                    g.Key,
-                    g.Select(x => new SkillTagDTO(x.SkillTag.SkillTagId, x.SkillTag.Name))))
-                .ToList();
+            LogInformation($"Loaded skills graph data for {people.Count} people.");
         }
     }
 }
