@@ -85,7 +85,7 @@ namespace PPMTool.Data.Enums
         OverbudgetThreshold = 17,
 
         [Description("The name of the application as it appears in the application header.")]
-        [DefaultSettingValue("CapX - RSE Operational Management Tool")]
+        [DefaultSettingValue("CapX - Operational Management Tool")]
         ApplicationName = 18,
 
         [Description("The length of time in calendar days that a request is expected to be open at the start of the demand process. Affects the timers on the MyProjects page.")]

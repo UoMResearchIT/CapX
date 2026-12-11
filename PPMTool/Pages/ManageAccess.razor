@@ -42,7 +42,7 @@ SPDX-License-Identifier: apache-2.0
                         FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                         ColumnWidth="12rem">
         <Columns>
-            <RadzenDataGridColumn TItem="User" Property="Person.Name" Title="Person (RSE)" MinWidth="10px">
+            <RadzenDataGridColumn TItem="User" Property="Person.Name" Title="Person" MinWidth="10px">
                 <EditTemplate Context="user">
                     <RadzenDropDown @bind-Value="user.Person" Data="@people" Style="width:100%; display: block;">
                         <Template Context="person">
