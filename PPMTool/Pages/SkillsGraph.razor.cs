@@ -9,7 +9,7 @@ using PPMTool.Services;
 
 namespace PPMTool.Pages
 {
-    public partial class SkillsGraph : BasePage
+    public partial class SkillsGraph : BasePage, IDisposable
     {
         [Inject]
         private SkillTagService SkillTagService { get; set; }
@@ -21,6 +21,14 @@ namespace PPMTool.Pages
         private bool graphRendered;
         private sealed record GraphNode(string Id, string Label, string Type);
         private sealed record GraphEdge(string Id, string Source, string Target);
+        private List<GraphSearchItem> availableNodes = new();
+        private string selectedNodeId;
+        private DotNetObjectReference<SkillsGraph> dotNetReference;
+
+        /// <summary>
+        /// Represents a searchable graph node.
+        /// </summary>
+        private sealed record GraphSearchItem(string Id, string Name, string Type);
 
         protected override async Task OnInitializedAsync()
         {
@@ -28,6 +36,15 @@ namespace PPMTool.Pages
 
             // Get people with their associated skill tags from the service
             people = await SkillTagService.GetAllPeopleWithSkillTagsAsync(Context);
+
+            // Build a searchable list of people and skills
+            availableNodes = people
+                .Select(p => new GraphSearchItem($"person:{p.Person.PersonId}", p.Person.Name, "Person"))
+                .Concat(people.SelectMany(p => p.SkillTags)
+                    .DistinctBy(s => s.SkillTagId)
+                    .Select(s => new GraphSearchItem($"skill:{s.SkillTagId}", s.Name, "Skill")))
+                .OrderBy(x => x.Name)
+                .ToList();
 
             LogInformation($"Loaded skills graph data for {people.Count} people.");
         }
@@ -53,7 +70,44 @@ namespace PPMTool.Pages
                 .ToList();
 
             await JSRuntime.InvokeVoidAsync("skillsGraph.render", "skills-graph", nodes, edges);
+
+            // Register this component for JavaScript callbacks
+            dotNetReference ??= DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("skillsGraph.setDotNetReference", dotNetReference);
+
             graphRendered = true;
+        }
+
+        /// <summary>
+        /// Focus the graph on the selected person or skill.
+        /// </summary>
+        private async Task OnNodeSelected(object value)
+        {
+            string newNodeId = value as string;
+            if (selectedNodeId == newNodeId) return;
+
+            selectedNodeId = newNodeId;
+            await JSRuntime.InvokeVoidAsync("skillsGraph.selectNode", selectedNodeId);
+        }
+
+        /// <summary>
+        /// Synchronise the dropdown when the graph selection changes.
+        /// </summary>
+        /// <param name="nodeId">The selected graph node ID, or null if deselected</param>
+        /// <returns></returns>
+        [JSInvokable]
+        public async Task OnGraphSelectionChanged(string nodeId)
+        {
+            await InvokeAsync(() =>
+            {
+                selectedNodeId = nodeId;
+                StateHasChanged();
+            });
+        }
+
+        public void Dispose()
+        {
+            dotNetReference?.Dispose();
         }
     }
 }

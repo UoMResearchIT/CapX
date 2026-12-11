@@ -5,6 +5,7 @@
 // JavaScript for SkillsGraph component
 window.skillsGraph = {
     instance: null,
+    dotNetReference: null,
     originalPositions: new Map(),
     focusedNode: null,
     originalViewport: null,
@@ -23,6 +24,59 @@ window.skillsGraph = {
         focusDuration: 450,
         restoreDelay: 500,
         padding: 50
+    },
+
+    // Register the Blazor component for callbacks
+    setDotNetReference: function (reference) {
+        this.dotNetReference = reference;
+    },
+
+    // Notify Blazor when the selected graph node changes
+    notifySelectionChanged: function () {
+        if (!this.dotNetReference) return;
+
+        this.dotNetReference.invokeMethodAsync('OnGraphSelectionChanged', this.focusedNode)
+            .catch(error => console.error('Skills graph selection callback failed:', error));
+    },
+
+    // Select a node programmatically or through a graph click
+    selectNode: function (nodeId) {
+        const cy = this.instance;
+        if (!cy) return;
+
+        // Clear selection if no node ID was provided
+        if (!nodeId) {
+            if (this.focusedNode) this.restoreGraph();
+            return;
+        }
+
+        const node = cy.getElementById(nodeId);
+        if (node.empty()) return;
+
+        // Clicking the selected node again restores the graph
+        if (this.focusedNode === node.id()) {
+            this.restoreGraph();
+            return;
+        }
+
+        // Reset the previous selection before switching
+        if (this.focusedNode) {
+            clearTimeout(this.focusTimer);
+            clearTimeout(this.restoreTimer);
+            ++this.animationToken;
+
+            cy.nodes().stop(true);
+            cy.stop(true);
+            cy.nodes().positions(n => this.originalPositions.get(n.id()));
+
+            cy.batch(() => {
+                cy.elements().removeClass('dimmed highlighted');
+            });
+
+            this.focusedNode = null;
+        }
+
+        this.focusNode(node);
     },
 
     // Assign skills alphabetically, starting nearest the centre
@@ -342,7 +396,7 @@ window.skillsGraph = {
                 }
             ],
             layout: { name: 'preset', fit: false },
-            wheelSensitivity: 0.8,
+            wheelSensitivity: 1.0,
             autoungrabify: true
         });
 
@@ -354,43 +408,17 @@ window.skillsGraph = {
         cy.nodes().positions(node => positions.get(node.id()));
         cy.fit(cy.elements(), this.config.padding);
 
-        // Click a node to select it, click again to deselect
+        // Select or deselect a node and synchronise with Blazor
         cy.on('tap', 'node', event => {
-            const node = event.target;
-
-            // Clicking the selected node restores the graph
-            if (this.focusedNode === node.id()) {
-                this.restoreGraph();
-                return;
-            }
-
-            // If another node is selected, reset everything before switching
-            if (this.focusedNode) {
-                clearTimeout(this.focusTimer);
-                clearTimeout(this.restoreTimer);
-                ++this.animationToken;
-
-                cy.nodes().stop(true);
-                cy.stop(true);
-
-                // Restore all nodes to their original positions
-                cy.nodes().positions(n => this.originalPositions.get(n.id()));
-
-                // Clear previous highlighting
-                cy.batch(() => {
-                    cy.elements().removeClass('dimmed highlighted');
-                });
-
-                this.focusedNode = null;
-            }
-
-            this.focusNode(node);
+            this.selectNode(event.target.id());
+            this.notifySelectionChanged();
         });
 
-        // Click the background to deselect
+        // Deselect when clicking the background
         cy.on('tap', event => {
             if (event.target === cy && this.focusedNode) {
                 this.restoreGraph();
+                this.notifySelectionChanged();
             }
         });
     },
@@ -408,5 +436,6 @@ window.skillsGraph = {
         this.originalPositions.clear();
         this.focusedNode = null;
         this.originalViewport = null;
+        this.dotNetReference = null;
     }
 };
