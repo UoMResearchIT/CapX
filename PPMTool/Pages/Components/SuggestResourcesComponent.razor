@@ -104,7 +104,9 @@ SPDX-License-Identifier: apache-2.0
                 new YAxis
                 {
                     Min = TaskModel.StartDate.Date.ToUnixTimeMilliseconds(),
-                    Max = TaskModel.EndDate.Date.ToUnixTimeMilliseconds()
+                    Max = TaskModel.EndDate.Date.ToUnixTimeMilliseconds(),
+                    // Make the name column wider so long names are not cut off
+                    Labels = new YAxisLabels { MaxWidth = 300 }
                 }
             },
             Fill = new Fill
