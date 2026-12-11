@@ -13,7 +13,7 @@ SPDX-License-Identifier: apache-2.0
 
 <FeatureCheckComponent Feature="FeatureType.Skills">
 
-    <div class="container">
+    <div class="container skills-graph-page">
         <div class="row">
             <div class="col py-2">
                 <h1>Skills Graph</h1>
@@ -26,9 +26,9 @@ SPDX-License-Identifier: apache-2.0
         </div>
         <hr />
 
-        <div class="row">
-            <div class="col py-2">
-                <RadzenText Text="@($"Loaded {people.Count} people with skills.")" />
+        <div class="row skills-graph-row">
+            <div class="col">
+                <div id="skills-graph"></div>
             </div>
         </div>
 
