@@ -58,11 +58,28 @@ window.skillsGraph = {
             ],
             layout: {
                 name: 'cose',
-                animate: false,
+                animate: true,
+                animationDuration: 1000,
+                animationEasing: 'ease-out',
                 fit: true,
-                padding: 30
+                padding: 50,
+
+                // Spread nodes apart and reduce overlap
+                nodeRepulsion: () => 100000,
+                nodeOverlap: 40,
+                idealEdgeLength: () => 200,
+                edgeElasticity: () => 100,
+
+                // Reduce the tendency to collapse towards the centre
+                gravity: 0.15,
+
+                // Allow the layout more time to settle
+                numIter: 3000,
+
+                // Start with random positions
+                randomize: true
             },
-            wheelSensitivity: 0.2
+            wheelSensitivity: 0.8
         });
     },
 
