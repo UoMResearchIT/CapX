@@ -452,6 +452,10 @@ SPDX-License-Identifier: apache-2.0
         var message = interestedPeople.Any(x => x.PersonId == person.PersonId)
             ? "<div>Has expressed an interest in this project</div>"
             : string.Empty;
+        if (peopleWantingToDevelop.Contains(person.PersonId))
+        {
+            message += "<div>Would like to develop a required skill</div>";
+        }
         message += $"{numberMatched} Matched Skill(s): ";
         if (numberMatched > 0)
         {
