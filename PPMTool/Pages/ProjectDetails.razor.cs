@@ -1360,8 +1360,11 @@ namespace PPMTool.Pages
             // Only so the navigation when in project view mode
             if (dataPoint.IsSelected)
             {
-                var task = dataPoint.DataPoint.Items.FirstOrDefault()?.Task;
-                if (task == null) return;
+                var selectedBlock = dataPoint.DataPoint.Items.FirstOrDefault();
+                if (selectedBlock == null || selectedBlock.Absence != null)
+                    return;
+
+                var task = selectedBlock.Task;
                 Debug.WriteLine($"** Selected {task.Name}. Navigating to task edit page...");
                 EditTask(task);
             }
