@@ -314,5 +314,11 @@ namespace PPMTool.Tests.Core
         {
             await VerifyPageLoaded("/profile", "Profile - CapX");
         }
+
+        [Test]
+        public async Task SkillsGraphPageShouldLoadWithCorrectTitleAndNoCrashBanner()
+        {
+            await VerifyPageLoaded("/skillsgraph", "Skills Graph - CapX");
+        }
     }
 }
