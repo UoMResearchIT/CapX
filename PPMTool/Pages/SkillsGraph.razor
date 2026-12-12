@@ -1,0 +1,56 @@
+﻿@*
+SPDX-FileCopyrightText: 2026 University of Manchester
+
+SPDX-License-Identifier: apache-2.0
+*@
+
+@page "/skillsgraph"
+@inherits BasePage
+@using PPMTool.Data.Enums
+@using PPMTool.Pages.Components
+
+<PageTitle>Manage Skills - CapX</PageTitle>
+
+<FeatureCheckComponent Feature="FeatureType.Skills">
+
+    <div class="container skills-graph-page">
+        <div class="row">
+            <div class="col py-2">
+                <h1>Skills Graph</h1>
+            </div>
+            <div class="col-auto py-2">
+                <RadzenDropDown Data="@availableNodes"
+                                TValue="string"
+                                TextProperty="Name"
+                                ValueProperty="Id"
+                                Value="@selectedNodeId"
+                                Change="@OnNodeSelected"
+                                AllowFiltering="true"
+                                FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                FilterOperator="StringFilterOperator.Contains"
+                                AllowClear="true"
+                                Placeholder="Search people or skills..."
+                                Style="width: 320px;">
+                    <Template Context="item">
+                        <span>@item.Name <small class="text-muted">(@item.Type)</small></span>
+                    </Template>
+                </RadzenDropDown>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col py-2">
+                <RadzenText Text="View the skills in the team as a connected graph." />
+                <hr />
+            </div>
+        </div>
+        
+
+        <div class="row skills-graph-row">
+            <div class="col">
+                <div id="skills-graph"></div>
+            </div>
+        </div>
+
+    </div>
+
+</FeatureCheckComponent>
