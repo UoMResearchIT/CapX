@@ -26,9 +26,7 @@ namespace PPMTool.Pages
 
         private IEnumerable<Person> people;
         private int count;
-        #pragma warning disable IDE0052 // Used in People.razor
         private bool skillsEnabled;
-        #pragma warning restore IDE0052
 
         private bool includeLeavers;
 
