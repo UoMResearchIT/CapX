@@ -63,7 +63,7 @@ namespace PPMTool.Models
         public int NumberOfStaff { get; set; }
 
         /// <summary>
-        /// Essentially the number of active staff minus the number of staff the Head of RSE is managing
+        /// Essentially the number of active staff minus the number of staff the head of the team is managing
         /// </summary>
         public int NumberStaffRequiringLineManagement { get; set; }
 
