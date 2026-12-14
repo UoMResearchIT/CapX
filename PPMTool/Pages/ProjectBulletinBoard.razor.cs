@@ -6,6 +6,7 @@ using System.Data;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.EntityFrameworkCore;
 using PPMTool.Data.Entities;
 using PPMTool.Data.Enums;
 using PPMTool.Models;
@@ -241,7 +242,18 @@ namespace PPMTool.Pages
             else
                 project.InterestedPeople.Add(person);
 
-            ProjectService.CommitChanges(Context);
+            try
+            {
+                ProjectService.CommitChanges(Context);
+            }
+            catch (DbUpdateException ex)
+            {
+                // The save fails if the interest was already changed in another tab so reload to show what is saved
+                LogError($"Could not save interest in project {project.GetSensibleObjectName()}, reloading the page", ex);
+                Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+                return;
+            }
+
             LogInformation($"{(isWithdrawing ? "Withdrew" : "Expressed")} interest in project {project.GetSensibleObjectName()}");
         }
     }
