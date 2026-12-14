@@ -52,7 +52,8 @@ SPDX-License-Identifier: apache-2.0
                                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                                                 FilterOperator="StringFilterOperator.Contains"
                                                 Placeholder="Search Skill Tags"
-                                                MaxSelectedLabels="3"
+                                                MaxSelectedLabels="@int.MaxValue"
+                                                Chips="true"
                                                 SelectedItemsText="skills"
                                                 Style="width:100%"
                                                 Disabled="@(!EditAuthorised)">
@@ -70,7 +71,7 @@ SPDX-License-Identifier: apache-2.0
                                                           Icon="arrow_forward"
                                                           Click="@(() => GoToSkillAsync(skillTag))"
                                                           @onclick:stopPropagation="true"
-                                                          MouseEnter="@(args => ShowTooltip(args, "Go to skill"))"
+                                                          MouseEnter="@(args => ShowTooltip(args, "Go to Skill in List"))"
                                                           Disabled="@(!IsOwned(skillTag.SkillTagId))" />
                                         </RadzenStack>
                                     </Template>
