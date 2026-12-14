@@ -18,7 +18,7 @@ namespace PPMTool.Models
             string groupName,
             bool isFake = false,
             Duty duty = Duty.ProjectWork,
-            Absence absence = null,
+            IEnumerable<Absence> absences = null,
             DateTime? startDate = null,
             DateTime? endDate = null)
         {
@@ -26,7 +26,7 @@ namespace PPMTool.Models
             PredecessorGroupName = groupName;
             this.isFake = isFake;
             BlockDuty = duty;
-            Absence = absence;
+            Absences = absences?.ToList() ?? [];
             StartDate = startDate ?? t.StartDate;
             EndDate = endDate ?? t.EndDate;
         }
@@ -63,9 +63,18 @@ namespace PPMTool.Models
         public DateTime EndDate { get; private set; }
 
         /// <summary>
-        /// The absence represented by this block. Null for task blocks.
+        /// The absences represented by this block. Empty for task blocks.
         /// </summary>
-        public Absence Absence { get; private set; }
+        public IReadOnlyList<Absence> Absences { get; private set; }
+
+        /// <summary>
+        /// Whether this block shows absences rather than a task
+        /// </summary>
+        /// <returns></returns>
+        public bool IsAbsence()
+        {
+            return Absences.Count > 0;
+        }
 
         public bool IsFake()
         {
