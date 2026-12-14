@@ -556,3 +556,12 @@ span.mention {
     max-height: 45vh;
     overflow-y: auto;
 }
+
+/* Spacer styling needs to be preserved */
+.rz-datalist-data > li[aria-hidden="true"] {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}

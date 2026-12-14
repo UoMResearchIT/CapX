@@ -787,6 +787,9 @@ namespace PPMTool.Pages
                 TaskModel.AssignedResources.Add(r);
             }
 
+            // Update unmet demand to match current assignments (including unsaved in-grid edits)
+            TaskModel.UpdateUnmetDemand(TaskModel.AssignedResources);
+
             // Update predecessor task
             Debug.WriteLine($"** Task {TaskModel.SubTaskId}: Setting predecessor task with ID = {selectedPredecessorId}");
             TaskModel.Predecessor = ProjectModel.SubTasks.FirstOrDefault(s => s.SubTaskId == selectedPredecessorId);
