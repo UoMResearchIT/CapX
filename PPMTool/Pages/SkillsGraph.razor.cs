@@ -4,6 +4,7 @@
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using PPMTool.Data.Enums;
 using PPMTool.Models;
 using PPMTool.Services;
 
@@ -25,6 +26,7 @@ namespace PPMTool.Pages
         private string selectedNodeId;
         private DotNetObjectReference<SkillsGraph> dotNetReference;
         private int? lastAppliedSkillTagId;
+        private bool skillsEnabled;
 
         /// <summary>
         /// Represents a searchable graph node.
@@ -41,6 +43,10 @@ namespace PPMTool.Pages
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
+
+            // Check if feature enabled
+            skillsEnabled = FeatureService.IsFeatureEnabled(FeatureType.Skills);
+            if (!skillsEnabled) return;
 
             // Get people with their associated skill tags from the service
             people = await SkillTagService.GetAllPeopleWithSkillTagsAsync(Context);
@@ -60,7 +66,7 @@ namespace PPMTool.Pages
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             await base.OnAfterRenderAsync(firstRender);
-            if (people.Count == 0) return;
+            if (!skillsEnabled || people.Count == 0) return;
 
             // Initialise the graph only once
             if (!graphRendered)
