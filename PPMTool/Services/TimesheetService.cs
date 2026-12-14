@@ -333,20 +333,13 @@ namespace PPMTool.Services
                 .CountAsync();
             HasOwnTimesheetActions = selfNotificationsCount > 0;
 
-            // Get line managed staff numbers (submitted timesheets)
-            var peopleManaged = context.People
-                .Where(x => x.LineManager != null && x.LineManager.PersonId == activeUserId)
-                .ToList();
-            if (peopleManaged.Count > 0)
-            {
-                foreach (Person p in peopleManaged)
-                {
-                    staffNotificationsCount += await context.Timesheets
-                        .Include(x => x.Owner)
-                        .Where(x => x.Owner.PersonId == p.PersonId && x.Status == TimesheetStatus.Submitted)
-                        .CountAsync();
-                }
-            }
+            // Count submitted timesheets for every person line managed by the active user.
+            // This includes the active user's own timesheets when they are self managed.
+            staffNotificationsCount = await context.Timesheets
+                .Where(x => x.Owner.LineManager != null &&
+                    x.Owner.LineManager.PersonId == activeUserId &&
+                    x.Status == TimesheetStatus.Submitted)
+                .CountAsync();
             HasStaffTimesheetActions = staffNotificationsCount > 0;
 
             return selfNotificationsCount + staffNotificationsCount;
