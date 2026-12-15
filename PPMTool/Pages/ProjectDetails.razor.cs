@@ -10,6 +10,7 @@ using ApexCharts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.JSInterop;
 using PPMTool.Data;
 using PPMTool.Data.Entities;
@@ -749,20 +750,31 @@ namespace PPMTool.Pages
         /// </summary>
         private void ToggleFollowing()
         {
-            if (ActiveUser == null) return;
-            if (project.Followers.Contains(ActiveUser?.Person))
+            var person = ActiveUser?.Person;
+            if (person == null) return;
+            try
             {
-                project.Followers.Remove(ActiveUser?.Person);
-                ProjectService.Update(Context, project);
-                isCurrentUserFollowing = false;
-                LogInformation($"Stopped following project {project.GetSensibleObjectName()}");
+                if (project.Followers.Contains(person))
+                {
+                    project.Followers.Remove(person);
+                    ProjectService.Update(Context, project);
+                    isCurrentUserFollowing = false;
+                    LogInformation($"Stopped following project {project.GetSensibleObjectName()}");
+                }
+                else
+                {
+                    project.Followers.Add(person);
+                    ProjectService.Update(Context, project);
+                    isCurrentUserFollowing = true;
+                    LogInformation($"Now following project {project.GetSensibleObjectName()}");
+                }
             }
-            else
+            catch (DbUpdateException ex)
             {
-                project.Followers.Add(ActiveUser?.Person);
-                ProjectService.Update(Context, project);
-                isCurrentUserFollowing = true;
-                LogInformation($"Now following project {project.GetSensibleObjectName()}");
+                // The save fails if the following status was already changed in another tab, so reload to show what is saved
+                LogError($"Could not save following status for project {project.GetSensibleObjectName()}, reloading the page", ex);
+                Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+                return;
             }
             StateHasChanged();
         }
