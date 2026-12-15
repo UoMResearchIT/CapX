@@ -14,7 +14,7 @@ namespace PPMTool.Services
     public class HtmlContentSanitizerService
     {
         // SVG data can contain JavaScript, so allow only base64 JPEG and PNG images
-        private static readonly Regex InlineImagePattern = new(
+        private static readonly Regex inlineImagePattern = new(
             @"^data:image/(?:jpg|jpeg|png);base64,[a-z0-9+/]*={0,2}$",
             RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
@@ -60,7 +60,7 @@ namespace PPMTool.Services
             // so other elements and data URLs retain the sanitiser's default protection
             args.Cancel = args.Tag.NodeName.Equals("img", StringComparison.OrdinalIgnoreCase)
                           && args.Attribute.Name.Equals("src", StringComparison.OrdinalIgnoreCase)
-                          && InlineImagePattern.IsMatch(args.Attribute.Value);
+                          && inlineImagePattern.IsMatch(args.Attribute.Value);
         }
     }
 }
