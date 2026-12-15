@@ -26,8 +26,6 @@ namespace PPMTool.Pages
 
         private IEnumerable<Person> people;
         private int count;
-        private bool skillsEnabled;
-
         private bool includeLeavers;
 
         // Get the status messages for the people in the grid.
@@ -54,8 +52,6 @@ namespace PPMTool.Pages
         protected override void OnInitialized()
         {
             base.OnInitialized();
-            skillsEnabled = FeatureService.IsFeatureEnabled(FeatureType.Skills);
-
             LogInformation($"Viewing people grid");
         }
 
