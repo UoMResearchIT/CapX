@@ -72,6 +72,10 @@ else
                     {
                         <RadzenPanelMenuItem Path="datadashboard" Text="Data Dashboard" Icon="speed" />
                     }
+                    @if (FeatureService.IsFeatureEnabled(FeatureType.Skills))
+                    {
+                        <RadzenPanelMenuItem Path="skillsgraph" Text="Team Skills Graph" Icon="hub" />
+                    }
                 </Authorized>
             </AuthorizeView>
 
