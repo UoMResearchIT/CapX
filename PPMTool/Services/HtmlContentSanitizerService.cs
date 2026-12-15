@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: apache-2.0
 
-using Ganss.Xss;
 using System.Text.RegularExpressions;
+using Ganss.Xss;
 
 namespace PPMTool.Services
 {
