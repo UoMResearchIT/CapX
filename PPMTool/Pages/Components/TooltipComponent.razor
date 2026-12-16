@@ -100,9 +100,11 @@ SPDX-License-Identifier: apache-2.0
         if (string.IsNullOrWhiteSpace(Tooltip))
             return;
 
+        // Click only tooltips stay open until dismissed so longer text can be read
         TooltipService.Open(elementReference, Tooltip, new TooltipOptions
         {
-            Delay = ClickOnly ? 0 : 250
+            Delay = ClickOnly ? 0 : 250,
+            Duration = ClickOnly ? null : 2000
         });
     }
 
