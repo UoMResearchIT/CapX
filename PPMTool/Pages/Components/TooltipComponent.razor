@@ -8,6 +8,7 @@ SPDX-License-Identifier: apache-2.0
 
 @if (IsVisible)
 {
+    @* Wraps the visible content so TooltipService has an element to position the tooltip against *@
     <span @ref="elementReference"
           class="@Class"
           style="@Style"
@@ -20,14 +21,7 @@ SPDX-License-Identifier: apache-2.0
           @onfocusout="@HideHoverTooltip"
           @onclick="@OnClick"
           @onkeydown="@OnKeyDown">
-        @if (ChildContent != null)
-        {
-            @ChildContent
-        }
-        else
-        {
-            @Text
-        }
+        @ChildContent
     </span>
 }
 
@@ -56,11 +50,7 @@ SPDX-License-Identifier: apache-2.0
     [Parameter]
     public RenderFragment ChildContent { get; set; }
 
-    // Visible text used when ChildContent is not provided
-    [Parameter]
-    public string Text { get; set; }
-
-    // Reference used by TooltipService
+    // Trigger element used by TooltipService
     private ElementReference elementReference;
 
     private void ShowHoverTooltip()

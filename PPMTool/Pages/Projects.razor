@@ -64,12 +64,16 @@ SPDX-License-Identifier: apache-2.0
                     <RadzenDataGridColumn TItem="Project" Property="Name" Title="Name" Frozen="true" Width="15rem" MinWidth="10px" />
                     <RadzenDataGridColumn TItem="Project" Property="PI" Title="PI" Width="14rem" MinWidth="10px">
                         <HeaderTemplate>
-                            <TooltipComponent Text="PI" Tooltip="Principal Investigator" />
+                            <TooltipComponent Tooltip="Principal Investigator">
+                                <RadzenLabel Text="PI" />
+                            </TooltipComponent>
                         </HeaderTemplate>
                     </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="Project" Property="ProjectManager.Name" Title="PM" Width="15rem" MinWidth="10px">
                         <HeaderTemplate>
-                            <TooltipComponent Text="PM" Tooltip="Project Manager" />
+                            <TooltipComponent Tooltip="Project Manager">
+                                <RadzenLabel Text="PM" />
+                            </TooltipComponent>
                         </HeaderTemplate>
                         <Template Context="p">
                             @(p.ProjectManager?.Name ?? "Not Set")

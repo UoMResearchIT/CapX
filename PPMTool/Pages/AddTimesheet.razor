@@ -152,7 +152,9 @@ SPDX-License-Identifier: apache-2.0
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="TimesheetEntry" Property="InnateCodeTask.Duty" Sortable="true" Title="WLM Duty & Task" MinWidth="10px" Width="12rem">
                                 <HeaderTemplate>
-                                    <TooltipComponent Text="WLM Duty & Task" Tooltip="Workload Model Duty & Task" />
+                                    <TooltipComponent Tooltip="Workload Model Duty & Task">
+                                        <RadzenLabel Text="WLM Duty & Task" />
+                                    </TooltipComponent>
                                 </HeaderTemplate>
                                 <Template Context="entry">
                                     <TimesheetEntryTaskComponent Entry="@entry" />

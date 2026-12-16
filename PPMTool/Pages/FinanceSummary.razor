@@ -67,12 +67,16 @@ SPDX-License-Identifier: apache-2.0
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="ProjectName" Title="Project Name" Width="15rem" />
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="ProjectPI" Title="Project PI" Width="10rem">
                                 <HeaderTemplate>
-                                    <TooltipComponent Text="Project PI" Tooltip="Project Principal Investigator" />
+                                    <TooltipComponent Tooltip="Project Principal Investigator">
+                                        <RadzenLabel Text="Project PI" />
+                                    </TooltipComponent>
                                 </HeaderTemplate>
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="ProjectPM" Title="PM" Width="10rem">
                                 <HeaderTemplate>
-                                    <TooltipComponent Text="PM" Tooltip="Project Manager" />
+                                    <TooltipComponent Tooltip="Project Manager">
+                                        <RadzenLabel Text="PM" />
+                                    </TooltipComponent>
                                 </HeaderTemplate>
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="ProjectStatus" Title="Status" Width="10rem">
@@ -147,7 +151,9 @@ SPDX-License-Identifier: apache-2.0
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="FundsDI" Title="Funds Requested DI">
                                 <HeaderTemplate>
-                                    <TooltipComponent Text="Funds Requested DI" Tooltip="@($"Funds Requested {FundingSourceType.DI.GetDescription()}")" />
+                                    <TooltipComponent Tooltip="@($"Funds Requested {FundingSourceType.DI.GetDescription()}")">
+                                        <RadzenLabel Text="Funds Requested DI" />
+                                    </TooltipComponent>
                                 </HeaderTemplate>
                                 <Template Context="item">
                                     <span style="color:@item.FundsDIColour">@item.FundsDI.ToString("C0")</span>
@@ -155,7 +161,9 @@ SPDX-License-Identifier: apache-2.0
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="FundsDA" Title="Funds Requested DA" FormatString="{0:C0}">
                                 <HeaderTemplate>
-                                    <TooltipComponent Text="Funds Requested DA" Tooltip="@($"Funds Requested {FundingSourceType.DA.GetDescription()}")" />
+                                    <TooltipComponent Tooltip="@($"Funds Requested {FundingSourceType.DA.GetDescription()}")">
+                                        <RadzenLabel Text="Funds Requested DA" />
+                                    </TooltipComponent>
                                 </HeaderTemplate>
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="FundsRequestedOther" Title="Funds Requested Other" FormatString="{0:C0}" />
@@ -166,7 +174,9 @@ SPDX-License-Identifier: apache-2.0
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="FundsReceivedDI" Title="Funds Received DI">
                                 <HeaderTemplate>
-                                    <TooltipComponent Text="Funds Received DI" Tooltip="@($"Funds Received {FundingSourceType.DI.GetDescription()}")" />
+                                    <TooltipComponent Tooltip="@($"Funds Received {FundingSourceType.DI.GetDescription()}")">
+                                        <RadzenLabel Text="Funds Received DI" />
+                                    </TooltipComponent>
                                 </HeaderTemplate>
                                 <Template Context="item">
                                     <span style="color:@item.FundsDIColour">@item.FundsReceivedDI.ToString("C0")</span>
@@ -174,7 +184,9 @@ SPDX-License-Identifier: apache-2.0
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="FundsDA" Title="Funds Received DA" FormatString="{0:C0}">
                                 <HeaderTemplate>
-                                    <TooltipComponent Text="Funds Received DA" Tooltip="@($"Funds Received {FundingSourceType.DA.GetDescription()}")" />
+                                    <TooltipComponent Tooltip="@($"Funds Received {FundingSourceType.DA.GetDescription()}")">
+                                        <RadzenLabel Text="Funds Received DA" />
+                                    </TooltipComponent>
                                 </HeaderTemplate>
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="FinanceSummaryItem" Property="FundsReceivedOther" Title="Funds Received Other" FormatString="{0:C0}" />
