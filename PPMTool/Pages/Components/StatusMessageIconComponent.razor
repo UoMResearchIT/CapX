@@ -15,14 +15,18 @@ SPDX-License-Identifier: apache-2.0
 {
     <RadzenBadge BadgeStyle="BadgeStyle.Light">
         <RadzenStack Orientation="Radzen.Orientation.Horizontal" Gap="0.1rem" AlignItems="AlignItems.Center">
-            <RadzenIcon Icon=@icon IconStyle=@iconStyle title="@(string.Join('\n', FilteredMessages.Select(x => x.Message)))" />
+            <TooltipComponent Tooltip="@(string.Join('\n', FilteredMessages.Select(x => x.Message)))" ClickOnly="true">
+                <RadzenIcon Icon=@icon IconStyle=@iconStyle />
+            </TooltipComponent>
             <RadzenText Style="margin-bottom: 0rem" TextStyle="TextStyle.Body2" TextAlign="TextAlign.Center" Text=@(FilteredMessages.Count().ToString()) />
         </RadzenStack>
     </RadzenBadge>
 }
 else if (FilteredMessages.Count() > 0)
 {
-    <RadzenIcon Icon=@icon IconStyle=@iconStyle title="@(string.Join('\n', FilteredMessages.Select(x => x.Message)))" />
+    <TooltipComponent Tooltip="@(string.Join('\n', FilteredMessages.Select(x => x.Message)))" ClickOnly="true">
+        <RadzenIcon Icon=@icon IconStyle=@iconStyle />
+    </TooltipComponent>
 }
 
 @code

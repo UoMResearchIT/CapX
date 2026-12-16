@@ -39,31 +39,41 @@ else
                         <th>
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
                                 <span>Agreed Budget</span>
-                                <RadzenIcon Icon="info" IconStyle="IconStyle.Info" title="The sum of all funding sources attached to the project." />
+                                <TooltipComponent Tooltip="The sum of all funding sources attached to the project." ClickOnly="true">
+                                    <RadzenIcon Icon="info" IconStyle="IconStyle.Info" />
+                                </TooltipComponent>
                             </RadzenStack>
                         </th>
                         <th>
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
                                 <span>Planned Cost</span>
-                                <RadzenIcon Icon="info" IconStyle="IconStyle.Info" title="The estimated cost of the planned tasks based on effort and resources assigned. Computed using workload-model-linked financial reference values or the day rate depending on the project cost model." />
+                                <TooltipComponent Tooltip="The estimated cost of the planned tasks based on effort and resources assigned. Computed using workload-model-linked financial reference values or the day rate depending on the project cost model." ClickOnly="true">
+                                    <RadzenIcon Icon="info" IconStyle="IconStyle.Info" />
+                                </TooltipComponent>
                             </RadzenStack>
                         </th>
                         <th>
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
                                 <span>Actual Cost (Hours)</span>
-                                <RadzenIcon Icon="info" IconStyle="IconStyle.Info" title="The estimated value delivered based on CapX timesheet entries. Computed using workload-model-linked financial reference values or the day rate depending on the project cost model." />
+                                <TooltipComponent Tooltip="The estimated value delivered based on CapX timesheet entries. Computed using workload-model-linked financial reference values or the day rate depending on the project cost model." ClickOnly="true">
+                                    <RadzenIcon Icon="info" IconStyle="IconStyle.Info" />
+                                </TooltipComponent>
                             </RadzenStack>
                         </th>
                         <th>
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
                                 <span>Funds Requested</span>
-                                <RadzenIcon Icon="info" IconStyle="IconStyle.Info" title="For DI and DA, equal to Agreed Budget. For Other, the sum of all invoice amounts." />
+                                <TooltipComponent Tooltip="For DI and DA, equal to Agreed Budget. For Other, the sum of all invoice amounts." ClickOnly="true">
+                                    <RadzenIcon Icon="info" IconStyle="IconStyle.Info" />
+                                </TooltipComponent>
                             </RadzenStack>
                         </th>
                         <th>
                             <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
                                 <span>Funds Received</span>
-                                <RadzenIcon Icon="info" IconStyle="IconStyle.Info" title="For DI and DA, equal to Agreed Budget. For Other, the sum of all payment amounts." />
+                                <TooltipComponent Tooltip="For DI and DA, equal to Agreed Budget. For Other, the sum of all payment amounts." ClickOnly="true">
+                                    <RadzenIcon Icon="info" IconStyle="IconStyle.Info" />
+                                </TooltipComponent>
                             </RadzenStack>
                         </th>
                         <th>Funding Sources</th>

@@ -65,7 +65,9 @@ SPDX-License-Identifier: apache-2.0
                             <span style="display: flex; align-items: center">
                                 @if (p.LineManager?.IsCurrentlyAbsent() ?? false)
                                 {
-                                    <RadzenIcon Style="margin-right: 5px" Icon="info" IconStyle="IconStyle.Info" title=@($"Line manager is currently absent!") />
+                                    <TooltipComponent Tooltip=@($"Line manager is currently absent!") ClickOnly="true">
+                                        <RadzenIcon Style="margin-right: 5px" Icon="info" IconStyle="IconStyle.Info" />
+                                    </TooltipComponent>
                                 }
                                 @(p?.LineManager?.Name ?? "Not Set")
                             </span>
