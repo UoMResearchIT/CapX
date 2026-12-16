@@ -149,14 +149,13 @@ SPDX-License-Identifier: apache-2.0
                                         }
 
                                         <th class="timesheet-synopsis-table"
-                                            title="@d.ToString("dddd, dd MMMM yyyy")"
                                             style="text-align: center; @extraStyleDetails">
-                                            <div style="display: flex; flex-direction: column; line-height: 1.1;">
+                                            <TooltipComponent Tooltip="@d.ToString("dddd, dd MMMM yyyy")" Style="display: flex; flex-direction: column; line-height: 1.1;">
                                                 <strong>@d.ToString("dd/MM")</strong>
                                                 <small style="opacity: 0.7; margin-top: 2px;">
                                                     @d.ToString("ddd")
                                                 </small>
-                                            </div>
+                                            </TooltipComponent>
                                         </th>
                                     }
                                 </tr>
@@ -174,9 +173,10 @@ SPDX-License-Identifier: apache-2.0
                                                 <div class="timesheet-person-badges">
                                                     @if (SuperuserShowSynopsisForAllStaff)
                                                     {
-                                                        <RadzenBadge Text="@kvp.Key.LineManager?.ShortName"
-                                                                     BadgeStyle="BadgeStyle.Info"
-                                                                     title="@($"Line Manager: {kvp.Key.LineManager?.Name}")" />
+                                                        <TooltipComponent Tooltip="@($"Line Manager: {kvp.Key.LineManager?.Name}")">
+                                                            <RadzenBadge Text="@kvp.Key.LineManager?.ShortName"
+                                                                         BadgeStyle="BadgeStyle.Info" />
+                                                        </TooltipComponent>
                                                     }
 
                                                     <RadzenBadge Text="@kvp.Key.ShortName"
@@ -202,12 +202,12 @@ SPDX-License-Identifier: apache-2.0
 
                                                 <td class="timesheet-status-cell"
                                                     style="@cellBackground"
-                                                    @onclick="@(() => EditTimesheet(t))"
-                                                    title="@($"Click to view/edit this {t.Status.ToNiceString()} timesheet")">
-
-                                                    <RadzenBadge Text="@t.Status.ToNiceString()"
-                                                                 BadgeStyle="@t.Status.GetBadgeStyle()"
-                                                                 Style="pointer-events: none;" />
+                                                    @onclick="@(() => EditTimesheet(t))">
+                                                    <TooltipComponent Tooltip="@($"Click to view/edit this {t.Status.ToNiceString()} timesheet")">
+                                                        <RadzenBadge Text="@t.Status.ToNiceString()"
+                                                                     BadgeStyle="@t.Status.GetBadgeStyle()"
+                                                                     Style="pointer-events: none;" />
+                                                    </TooltipComponent>
                                                 </td>
                                             }
                                             else
@@ -217,16 +217,18 @@ SPDX-License-Identifier: apache-2.0
                                                 if (synopsisDates[i].Date == dateMondayThisWeek.Date)
                                                 {
                                                     <td class="timesheet-empty-cell"
-                                                        style="background-color: var(--rz-warning-lighter);"
-                                                        title="No timesheet">
-                                                        &mdash;
+                                                        style="background-color: var(--rz-warning-lighter);">
+                                                        <TooltipComponent Tooltip="No timesheet">
+                                                            &mdash;
+                                                        </TooltipComponent>
                                                     </td>
                                                 }
                                                 else
                                                 {
-                                                    <td class="timesheet-empty-cell"
-                                                        title="No timesheet">
-                                                        &mdash;
+                                                    <td class="timesheet-empty-cell">
+                                                        <TooltipComponent Tooltip="No timesheet">
+                                                            &mdash;
+                                                        </TooltipComponent>
                                                     </td>
                                                 }
                                             }
