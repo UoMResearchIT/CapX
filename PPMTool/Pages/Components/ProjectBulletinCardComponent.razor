@@ -80,13 +80,17 @@ SPDX-License-Identifier: apache-2.0
                 <div style="padding: 0px;">
                     <RadzenStack Orientation="Radzen.Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" Gap="1.5rem">
                         <RadzenStack Orientation="Radzen.Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
-                            <RadzenIcon Icon="article_person" title="Project Manager" />
+                            <TooltipComponent Tooltip="Project Manager">
+                                <RadzenIcon Icon="article_person" />
+                            </TooltipComponent>
                             <RadzenText TextStyle="TextStyle.Body1">
                                 @(Project.ProjectManager?.Name ?? "Not Set")
                             </RadzenText>
                         </RadzenStack>
                         <RadzenStack Orientation="Radzen.Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
-                            <RadzenIcon Icon="engineering" title="Developers" />
+                            <TooltipComponent Tooltip="Developers">
+                                <RadzenIcon Icon="engineering" />
+                            </TooltipComponent>
                             <RadzenText TextStyle="TextStyle.Body1">
                                 @(ResourceNames?.Any() ?? false ? string.Join(", ", ResourceNames) : "Unassigned")
                             </RadzenText>
@@ -97,7 +101,9 @@ SPDX-License-Identifier: apache-2.0
                 <!-- Dates -->
                 <div style="padding: 0px;">
                     <RadzenStack Orientation="Radzen.Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
-                        <RadzenIcon Icon="calendar_month" title="Dates" />
+                        <TooltipComponent Tooltip="Dates">
+                            <RadzenIcon Icon="calendar_month" />
+                        </TooltipComponent>
                         <RadzenText TextStyle="TextStyle.Body1">@windowDatesFormatted</RadzenText>
                     </RadzenStack>
                 </div>
