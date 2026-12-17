@@ -62,12 +62,13 @@ SPDX-License-Identifier: apache-2.0
                 {
                     <div class="col-auto" style="align-content: center;">
                         <RadzenStack Orientation="Radzen.Orientation.Vertical" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.Center">
-                            <RadzenButton ButtonStyle="ButtonStyle.Primary"
-                                          Text="Refresh task list from template"
-                                          Click="@RefreshFromTimesheetTemplateAsync"
-                                          Icon="autorenew"
-                                          title="Add missing tasks from the timesheet owner's template"
-                                          Disabled="@(!CanRefreshFromTemplate)" />
+                            <TooltipComponent Tooltip="Add missing tasks from the timesheet owner's template">
+                                <RadzenButton ButtonStyle="ButtonStyle.Primary"
+                                              Text="Refresh task list from template"
+                                              Click="@RefreshFromTimesheetTemplateAsync"
+                                              Icon="autorenew"
+                                              Disabled="@(!CanRefreshFromTemplate)" />
+                            </TooltipComponent>
                         </RadzenStack>
                     </div>
                 }
@@ -94,12 +95,14 @@ SPDX-License-Identifier: apache-2.0
                                                   MouseEnter="@((args) => ShowTooltip(args, "Open the timesheet help document"))" />
                                 </a>
                             }
-                            <RadzenButton Variant="Variant.Outlined"
-                                          Text="Reorder your template"
-                                          Click="@(() => ReorderTimesheetTemplate(timesheet))"
-                                          Icon="cached" title="Reorder your timesheet template"
-                                          Disabled="@(entityToInsert != null || entityToUpdate != null || !CanReorderTemplate)"
-                                          Style="margin-right: 0.75rem;" />
+                            <TooltipComponent Tooltip="Reorder your timesheet template">
+                                <RadzenButton Variant="Variant.Outlined"
+                                              Text="Reorder your template"
+                                              Click="@(() => ReorderTimesheetTemplate(timesheet))"
+                                              Icon="cached"
+                                              Disabled="@(entityToInsert != null || entityToUpdate != null || !CanReorderTemplate)"
+                                              Style="margin-right: 0.75rem;" />
+                            </TooltipComponent>
                             <RadzenButton Text="Add New Task"
                                           Icon="add"
                                           Click="@InsertRow"
@@ -148,6 +151,11 @@ SPDX-License-Identifier: apache-2.0
                                 </EditTemplate>
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="TimesheetEntry" Property="InnateCodeTask.Duty" Sortable="true" Title="WLM Duty & Task" MinWidth="10px" Width="12rem">
+                                <HeaderTemplate>
+                                    <TooltipComponent Tooltip="Workload Model Duty & Task">
+                                        <RadzenLabel Text="WLM Duty & Task" />
+                                    </TooltipComponent>
+                                </HeaderTemplate>
                                 <Template Context="entry">
                                     <TimesheetEntryTaskComponent Entry="@entry" />
                                 </Template>
@@ -171,13 +179,18 @@ SPDX-License-Identifier: apache-2.0
                                     <TimesheetDayAndDateComponent Day="DayOfWeek.Monday" StartOfWeek="@timesheet.StartDate" />
                                 </HeaderTemplate>
                                 <Template Context="entry">
-                                    <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
-                                        @(entry.MondayHours == 0 ? "" : entry.MondayHours.ToString("F2"))
-                                    </RadzenText>
+                                    @* Read-only timesheets avoid disabled form controls to make the UI cleaner *@
+                                    @if (CanEditEntries)
+                                    {
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.MondayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.MondayHours)))" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
+                                            @(entry.MondayHours == 0 ? "" : entry.MondayHours.ToString("F2"))
+                                        </RadzenText>
+                                    }
                                 </Template>
-                                <EditTemplate Context="entry">
-                                    <RadzenNumeric TValue="double" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.MondayHours" Change="@(args => ValidateNumericInput(args, entry, nameof(entry.MondayHours)))" />
-                                </EditTemplate>
                                 <FooterTemplate>
                                     <RadzenText TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0">
                                         @(mondayHours == 0 ? "" : mondayHours.ToString("F2"))
@@ -190,13 +203,17 @@ SPDX-License-Identifier: apache-2.0
                                     <TimesheetDayAndDateComponent Day="DayOfWeek.Tuesday" StartOfWeek="@timesheet.StartDate" />
                                 </HeaderTemplate>
                                 <Template Context="entry">
-                                    <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
-                                        @(entry.TuesdayHours == 0 ? "" : entry.TuesdayHours.ToString("F2"))
-                                    </RadzenText>
+                                    @if (CanEditEntries)
+                                    {
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.TuesdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.TuesdayHours)))" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
+                                            @(entry.TuesdayHours == 0 ? "" : entry.TuesdayHours.ToString("F2"))
+                                        </RadzenText>
+                                    }
                                 </Template>
-                                <EditTemplate Context="entry">
-                                    <RadzenNumeric TValue="double" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.TuesdayHours" Change="@(args => ValidateNumericInput(args, entry, nameof(entry.TuesdayHours)))" />
-                                </EditTemplate>
                                 <FooterTemplate>
                                     <RadzenText TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0">
                                         @(tuesdayHours == 0 ? "" : tuesdayHours.ToString("F2"))
@@ -209,13 +226,17 @@ SPDX-License-Identifier: apache-2.0
                                     <TimesheetDayAndDateComponent Day="DayOfWeek.Wednesday" StartOfWeek="@timesheet.StartDate" />
                                 </HeaderTemplate>
                                 <Template Context="entry">
-                                    <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
-                                        @(entry.WednesdayHours == 0 ? "" : entry.WednesdayHours.ToString("F2"))
-                                    </RadzenText>
+                                    @if (CanEditEntries)
+                                    {
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.WednesdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.WednesdayHours)))" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
+                                            @(entry.WednesdayHours == 0 ? "" : entry.WednesdayHours.ToString("F2"))
+                                        </RadzenText>
+                                    }
                                 </Template>
-                                <EditTemplate Context="entry">
-                                    <RadzenNumeric TValue="double" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.WednesdayHours" Change="@(args => ValidateNumericInput(args, entry, nameof(entry.WednesdayHours)))" />
-                                </EditTemplate>
                                 <FooterTemplate>
                                     <RadzenText TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0">
                                         @(wednesdayHours == 0 ? "" : wednesdayHours.ToString("F2"))
@@ -228,13 +249,17 @@ SPDX-License-Identifier: apache-2.0
                                     <TimesheetDayAndDateComponent Day="DayOfWeek.Thursday" StartOfWeek="@timesheet.StartDate" />
                                 </HeaderTemplate>
                                 <Template Context="entry">
-                                    <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
-                                        @(entry.ThursdayHours == 0 ? "" : entry.ThursdayHours.ToString("F2"))
-                                    </RadzenText>
+                                    @if (CanEditEntries)
+                                    {
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.ThursdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.ThursdayHours)))" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
+                                            @(entry.ThursdayHours == 0 ? "" : entry.ThursdayHours.ToString("F2"))
+                                        </RadzenText>
+                                    }
                                 </Template>
-                                <EditTemplate Context="entry">
-                                    <RadzenNumeric TValue="double" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.ThursdayHours" Change="@(args => ValidateNumericInput(args, entry, nameof(entry.ThursdayHours)))" />
-                                </EditTemplate>
                                 <FooterTemplate>
                                     <RadzenText TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0">
                                         @(thursdayHours == 0 ? "" : thursdayHours.ToString("F2"))
@@ -247,13 +272,17 @@ SPDX-License-Identifier: apache-2.0
                                     <TimesheetDayAndDateComponent Day="DayOfWeek.Friday" StartOfWeek="@timesheet.StartDate" />
                                 </HeaderTemplate>
                                 <Template Context="entry">
-                                    <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
-                                        @(entry.FridayHours == 0 ? "" : entry.FridayHours.ToString("F2"))
-                                    </RadzenText>
+                                    @if (CanEditEntries)
+                                    {
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.FridayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.FridayHours)))" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
+                                            @(entry.FridayHours == 0 ? "" : entry.FridayHours.ToString("F2"))
+                                        </RadzenText>
+                                    }
                                 </Template>
-                                <EditTemplate Context="entry">
-                                    <RadzenNumeric TValue="double" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.FridayHours" Change="@(args => ValidateNumericInput(args, entry, nameof(entry.FridayHours)))" />
-                                </EditTemplate>
                                 <FooterTemplate>
                                     <RadzenText TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0">
                                         @(fridayHours == 0 ? "" : fridayHours.ToString("F2"))
@@ -266,13 +295,17 @@ SPDX-License-Identifier: apache-2.0
                                     <TimesheetDayAndDateComponent Day="DayOfWeek.Saturday" StartOfWeek="@timesheet.StartDate" />
                                 </HeaderTemplate>
                                 <Template Context="entry">
-                                    <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
-                                        @(entry.SaturdayHours == 0 ? "" : entry.SaturdayHours.ToString("F2"))
-                                    </RadzenText>
+                                    @if (CanEditEntries)
+                                    {
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.SaturdayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.SaturdayHours)))" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
+                                            @(entry.SaturdayHours == 0 ? "" : entry.SaturdayHours.ToString("F2"))
+                                        </RadzenText>
+                                    }
                                 </Template>
-                                <EditTemplate Context="entry">
-                                    <RadzenNumeric TValue="double" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.SaturdayHours" Change="@(args => ValidateNumericInput(args, entry, nameof(entry.SaturdayHours)))" />
-                                </EditTemplate>
                                 <FooterTemplate>
                                     <RadzenText TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0">
                                         @(saturdayHours == 0 ? "" : saturdayHours.ToString("F2"))
@@ -285,13 +318,17 @@ SPDX-License-Identifier: apache-2.0
                                     <TimesheetDayAndDateComponent Day="DayOfWeek.Sunday" StartOfWeek="@timesheet.StartDate" />
                                 </HeaderTemplate>
                                 <Template Context="entry">
-                                    <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
-                                        @(entry.SundayHours == 0 ? "" : entry.SundayHours.ToString("F2"))
-                                    </RadzenText>
+                                    @if (CanEditEntries)
+                                    {
+                                        <RadzenNumeric class="timesheet-hours-input" TValue="double" Format="@blankWhenZeroHoursFormat" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.SundayHours" Change="@(args => ValidateAndSaveHours(args, entry, nameof(entry.SundayHours)))" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenText TextStyle="TextStyle.Body1" Style="margin-bottom: 0">
+                                            @(entry.SundayHours == 0 ? "" : entry.SundayHours.ToString("F2"))
+                                        </RadzenText>
+                                    }
                                 </Template>
-                                <EditTemplate Context="entry">
-                                    <RadzenNumeric TValue="double" Min="@entryMinimum" Step="@entryStep.ToString()" Style="width: 100%" @bind-Value="entry.SundayHours" Change="@(args => ValidateNumericInput(args, entry, nameof(entry.SundayHours)))" />
-                                </EditTemplate>
                                 <FooterTemplate>
                                     <RadzenText TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0">
                                         @(sundayHours == 0 ? "" : sundayHours.ToString("F2"))
@@ -308,13 +345,6 @@ SPDX-License-Identifier: apache-2.0
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="TimesheetEntry" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Filterable="false" TextAlign="TextAlign.Center" Width="8rem" MinWidth="10px" Title="Actions" Sortable="false">
                                 <Template Context="entry">
-                                    <RadzenButton Icon="edit"
-                                                  ButtonStyle="ButtonStyle.Light"
-                                                  Class="m-1"
-                                                  Click="@(args => EditRow(entry))"
-                                                  @onclick:stopPropagation="true"
-                                                  MouseEnter="@(args => ShowTooltip(args, "Edit"))"
-                                                  Disabled="@(!CanEditEntries || entityToInsert != null || entityToUpdate != null)" />
                                     <RadzenButton Icon="delete"
                                                   ButtonStyle="ButtonStyle.Danger"
                                                   Class="m-1"
@@ -385,7 +415,11 @@ SPDX-License-Identifier: apache-2.0
 
                                                 if (value != 0)
                                                 {
-                                                    <div class="timesheet-wlm-slice" style="width: @percent%; background-color: @wlmBackgroundColour; color: @wlmTextColour;" title="@($"{dutyDescription} ({value.ToString("F2")})")">@(value.ToString("F2"))</div>
+                                                    <TooltipComponent Class="timesheet-wlm-slice"
+                                                                      Style="@($"width: {percent}%; background-color: {wlmBackgroundColour}; color: {wlmTextColour};")"
+                                                                      Tooltip="@($"{dutyDescription} ({value.ToString("F2")})")">
+                                                        @(value.ToString("F2"))
+                                                    </TooltipComponent>
                                                 }
                                             }
                                         </div>
@@ -438,9 +472,11 @@ SPDX-License-Identifier: apache-2.0
                                                     string text = (percent >= 3 ? item.Value.ToString("F2") : "");
 
                                                     // Draw the bar
-                                                    <div class="timesheet-wlm-slice" style="width: @percent%; background-color: @wlmBackgroundColour; color: @wlmTextColour;" title="@($"{dutyDescription} ({item.Value.ToString("F2")})")">
+                                                    <TooltipComponent Class="timesheet-wlm-slice"
+                                                                      Style="@($"width: {percent}%; background-color: {wlmBackgroundColour}; color: {wlmTextColour};")"
+                                                                      Tooltip="@($"{dutyDescription} ({item.Value.ToString("F2")})")">
                                                         @text &nbsp;
-                                                    </div>
+                                                    </TooltipComponent>
                                                 }
                                             }
                                         </div>
