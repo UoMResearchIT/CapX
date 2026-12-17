@@ -62,12 +62,13 @@ SPDX-License-Identifier: apache-2.0
                 {
                     <div class="col-auto" style="align-content: center;">
                         <RadzenStack Orientation="Radzen.Orientation.Vertical" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.Center">
-                            <RadzenButton ButtonStyle="ButtonStyle.Primary"
-                                          Text="Refresh task list from template"
-                                          Click="@RefreshFromTimesheetTemplateAsync"
-                                          Icon="autorenew"
-                                          title="Add missing tasks from the timesheet owner's template"
-                                          Disabled="@(!CanRefreshFromTemplate)" />
+                            <TooltipComponent Tooltip="Add missing tasks from the timesheet owner's template">
+                                <RadzenButton ButtonStyle="ButtonStyle.Primary"
+                                              Text="Refresh task list from template"
+                                              Click="@RefreshFromTimesheetTemplateAsync"
+                                              Icon="autorenew"
+                                              Disabled="@(!CanRefreshFromTemplate)" />
+                            </TooltipComponent>
                         </RadzenStack>
                     </div>
                 }
@@ -94,12 +95,14 @@ SPDX-License-Identifier: apache-2.0
                                                   MouseEnter="@((args) => ShowTooltip(args, "Open the timesheet help document"))" />
                                 </a>
                             }
-                            <RadzenButton Variant="Variant.Outlined"
-                                          Text="Reorder your template"
-                                          Click="@(() => ReorderTimesheetTemplate(timesheet))"
-                                          Icon="cached" title="Reorder your timesheet template"
-                                          Disabled="@(entityToInsert != null || entityToUpdate != null || !CanReorderTemplate)"
-                                          Style="margin-right: 0.75rem;" />
+                            <TooltipComponent Tooltip="Reorder your timesheet template">
+                                <RadzenButton Variant="Variant.Outlined"
+                                              Text="Reorder your template"
+                                              Click="@(() => ReorderTimesheetTemplate(timesheet))"
+                                              Icon="cached"
+                                              Disabled="@(entityToInsert != null || entityToUpdate != null || !CanReorderTemplate)"
+                                              Style="margin-right: 0.75rem;" />
+                            </TooltipComponent>
                             <RadzenButton Text="Add New Task"
                                           Icon="add"
                                           Click="@InsertRow"
@@ -148,6 +151,11 @@ SPDX-License-Identifier: apache-2.0
                                 </EditTemplate>
                             </RadzenDataGridColumn>
                             <RadzenDataGridColumn TItem="TimesheetEntry" Property="InnateCodeTask.Duty" Sortable="true" Title="WLM Duty & Task" MinWidth="10px" Width="12rem">
+                                <HeaderTemplate>
+                                    <TooltipComponent Tooltip="Workload Model Duty & Task">
+                                        <RadzenLabel Text="WLM Duty & Task" />
+                                    </TooltipComponent>
+                                </HeaderTemplate>
                                 <Template Context="entry">
                                     <TimesheetEntryTaskComponent Entry="@entry" />
                                 </Template>
@@ -407,7 +415,11 @@ SPDX-License-Identifier: apache-2.0
 
                                                 if (value != 0)
                                                 {
-                                                    <div class="timesheet-wlm-slice" style="width: @percent%; background-color: @wlmBackgroundColour; color: @wlmTextColour;" title="@($"{dutyDescription} ({value.ToString("F2")})")">@(value.ToString("F2"))</div>
+                                                    <TooltipComponent Class="timesheet-wlm-slice"
+                                                                      Style="@($"width: {percent}%; background-color: {wlmBackgroundColour}; color: {wlmTextColour};")"
+                                                                      Tooltip="@($"{dutyDescription} ({value.ToString("F2")})")">
+                                                        @(value.ToString("F2"))
+                                                    </TooltipComponent>
                                                 }
                                             }
                                         </div>
@@ -460,9 +472,11 @@ SPDX-License-Identifier: apache-2.0
                                                     string text = (percent >= 3 ? item.Value.ToString("F2") : "");
 
                                                     // Draw the bar
-                                                    <div class="timesheet-wlm-slice" style="width: @percent%; background-color: @wlmBackgroundColour; color: @wlmTextColour;" title="@($"{dutyDescription} ({item.Value.ToString("F2")})")">
+                                                    <TooltipComponent Class="timesheet-wlm-slice"
+                                                                      Style="@($"width: {percent}%; background-color: {wlmBackgroundColour}; color: {wlmTextColour};")"
+                                                                      Tooltip="@($"{dutyDescription} ({item.Value.ToString("F2")})")">
                                                         @text &nbsp;
-                                                    </div>
+                                                    </TooltipComponent>
                                                 }
                                             }
                                         </div>

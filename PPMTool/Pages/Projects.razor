@@ -62,8 +62,19 @@ SPDX-License-Identifier: apache-2.0
                 <Columns>
                     <RadzenDataGridColumn TItem="Project" Property="RTP" Title="@($"{GetSetting(SettingType.ProjectAbbreviation)}")" Frozen="true" Width="7rem" MinWidth="10px" FilterMode="FilterMode.SimpleWithMenu" />
                     <RadzenDataGridColumn TItem="Project" Property="Name" Title="Name" Frozen="true" Width="15rem" MinWidth="10px" />
-                    <RadzenDataGridColumn TItem="Project" Property="PI" Title="PI" Width="14rem" MinWidth="10px" />
+                    <RadzenDataGridColumn TItem="Project" Property="PI" Title="PI" Width="14rem" MinWidth="10px">
+                        <HeaderTemplate>
+                            <TooltipComponent Tooltip="Principal Investigator">
+                                <RadzenLabel Text="PI" />
+                            </TooltipComponent>
+                        </HeaderTemplate>
+                    </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="Project" Property="ProjectManager.Name" Title="PM" Width="15rem" MinWidth="10px">
+                        <HeaderTemplate>
+                            <TooltipComponent Tooltip="Project Manager">
+                                <RadzenLabel Text="PM" />
+                            </TooltipComponent>
+                        </HeaderTemplate>
                         <Template Context="p">
                             @(p.ProjectManager?.Name ?? "Not Set")
                         </Template>
@@ -75,12 +86,16 @@ SPDX-License-Identifier: apache-2.0
                     </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="Project" Property="School.Faculty.Code" Title="@($"{GetSetting(SettingType.OrgUnitUpper)}")" MinWidth="10px" FilterMode="FilterMode.Simple" FilterProperty="School.Faculty.Code" SortProperty="School.Faculty.Code">
                         <Template Context="p">
-                            <span title="@p.School.Faculty.Name">@p.School.Faculty.Code</span>
+                            <TooltipComponent Tooltip="@p.School.Faculty.Name">
+                                @p.School.Faculty.Code
+                            </TooltipComponent>
                         </Template>
                     </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="Project" Property="School.Code" Title="@($"{GetSetting(SettingType.OrgUnitLower)}")" MinWidth="10px" FilterMode="FilterMode.Simple" FilterProperty="School.Code" SortProperty="School.Code">
                         <Template Context="p">
-                             <span title="@p.School.Name">@p.School.Code</span>
+                            <TooltipComponent Tooltip="@p.School.Name">
+                                @p.School.Code
+                            </TooltipComponent>
                         </Template>
                     </RadzenDataGridColumn>
                     <!-- Default datetimes added when creating a Project are Max and Min to be shaped when tasks are added -->
