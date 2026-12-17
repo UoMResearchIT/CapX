@@ -64,7 +64,9 @@ SPDX-License-Identifier: apache-2.0
                             @if (tag.HasValidWikiLink == LinkCheckState.Success)
                             {
                                 <RadzenStack Orientation="Radzen.Orientation.Horizontal">
-                                    <RadzenIcon Icon="check_circle" Style="color: var(--rz-success)" title="Controlled name verified" />
+                                    <TooltipComponent Tooltip="Controlled name verified">
+                                        <RadzenIcon Icon="check_circle" Style="color: var(--rz-success)" />
+                                    </TooltipComponent>
                                     <a href="@tag.GetWikiLink()" target="_blank">
                                         <RadzenText Text="@tag.ControlledName" TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0;" />
                                     </a>
@@ -73,9 +75,10 @@ SPDX-License-Identifier: apache-2.0
                             else
                             {
                                 <RadzenStack Orientation="Radzen.Orientation.Horizontal">
-                                    <RadzenIcon Icon="@(tag.HasValidWikiLink == LinkCheckState.Fail ? "cancel" : "do_not_disturb")"
-                                                Style="@($"color: {(tag.HasValidWikiLink == LinkCheckState.Fail ? "var(--rz-danger)" : "var(--rz-warning)")}")"
-                                                title="@($"{(tag.HasValidWikiLink == LinkCheckState.Fail ? "Controlled name verification failed!" : "Verification of controlled name pending")}")" />
+                                    <TooltipComponent Tooltip="@(tag.HasValidWikiLink == LinkCheckState.Fail ? "Controlled name verification failed!" : "Verification of controlled name pending")">
+                                        <RadzenIcon Icon="@(tag.HasValidWikiLink == LinkCheckState.Fail ? "cancel" : "do_not_disturb")"
+                                                     Style="@($"color: {(tag.HasValidWikiLink == LinkCheckState.Fail ? "var(--rz-danger)" : "var(--rz-warning)")}")" />
+                                    </TooltipComponent>
                                     <RadzenText Text="@tag.ControlledName" TextStyle="TextStyle.Subtitle1" Style="margin-bottom: 0;" />
                                 </RadzenStack>
                             }
