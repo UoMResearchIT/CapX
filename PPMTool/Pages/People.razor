@@ -65,7 +65,9 @@ SPDX-License-Identifier: apache-2.0
                             <span style="display: flex; align-items: center">
                                 @if (p.LineManager?.IsCurrentlyAbsent() ?? false)
                                 {
-                                    <RadzenIcon Style="margin-right: 5px" Icon="info" IconStyle="IconStyle.Info" title=@($"Line manager is currently absent!") />
+                                    <TooltipComponent Tooltip=@($"Line manager is currently absent!") ClickOnly="true">
+                                        <RadzenIcon Style="margin-right: 5px" Icon="info" IconStyle="IconStyle.Info" />
+                                    </TooltipComponent>
                                 }
                                 @(p?.LineManager?.Name ?? "Not Set")
                             </span>
@@ -74,6 +76,11 @@ SPDX-License-Identifier: apache-2.0
                     <RadzenDataGridColumn TItem="Person" Property="StartDate" Title="Started" Width="6rem" FormatString="{0:d}" MinWidth="10px" Filterable="false" />
                     <RadzenDataGridColumn TItem="Person" Property="EndDate" Title="Left" Width="6rem" FormatString="{0:d}" MinWidth="10px" Filterable="false" />
                     <RadzenDataGridColumn TItem="Person" Property="WorkloadModelChanges" Width="4rem" Title="Current Project Work FTE" MinWidth="10px" Sortable="false" Filterable="false">
+                        <HeaderTemplate>
+                            <TooltipComponent Tooltip="Current Project Work Full-Time Equivalent">
+                                <RadzenLabel Text="Current Project Work FTE" />
+                            </TooltipComponent>
+                        </HeaderTemplate>
                         <Template Context="p">
                             @p.WorkloadModelChanges.Where(x => x.ChangeDate <= DateTime.Today).OrderBy(x => x.ChangeDate).LastOrDefault()?.ProjectWorkFTE
                         </Template>

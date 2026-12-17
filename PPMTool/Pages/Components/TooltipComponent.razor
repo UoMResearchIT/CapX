@@ -1,0 +1,112 @@
+﻿@*
+SPDX-FileCopyrightText: 2026 University of Manchester
+
+SPDX-License-Identifier: apache-2.0
+*@
+
+@inject TooltipService TooltipService
+
+@if (IsVisible)
+{
+    @* Wraps the visible content so TooltipService has an element to position the tooltip against *@
+    <span @ref="elementReference"
+          class="@Class"
+          style="@Style"
+          role="@(ClickOnly ? "button" : null)"
+          tabindex="@(ClickOnly ? 0 : null)"
+          aria-label="@(ClickOnly ? Tooltip : null)"
+          @onmouseenter="@ShowHoverTooltip"
+          @onmouseleave="@HideHoverTooltip"
+          @onfocusin="@ShowHoverTooltip"
+          @onfocusout="@HideHoverTooltip"
+          @onclick="@OnClick"
+          @onkeydown="@OnKeyDown">
+        @ChildContent
+    </span>
+}
+
+@code {
+    // CSS classes applied to the element that opens the tooltip
+    [Parameter]
+    public string Class { get; set; }
+
+    // When true, the tooltip opens only after a click or keyboard action
+    [Parameter]
+    public bool ClickOnly { get; set; }
+
+    // Inline CSS applied to the element that opens the tooltip
+    [Parameter]
+    public string Style { get; set; }
+
+    // Text displayed inside the tooltip
+    [Parameter]
+    public string Tooltip { get; set; }
+
+    // Controls whether the element that opens the tooltip is rendered
+    [Parameter]
+    public bool IsVisible { get; set; } = true;
+
+    // Visible content used as the element that opens the tooltip
+    [Parameter]
+    public RenderFragment ChildContent { get; set; }
+
+    // Trigger element used by TooltipService
+    private ElementReference elementReference;
+
+    private void ShowHoverTooltip()
+    {
+        if (!ClickOnly)
+            ShowTooltip();
+    }
+
+    private void HideHoverTooltip()
+    {
+        if (!ClickOnly)
+            HideTooltip();
+    }
+
+    private void OnClick()
+    {
+        if (ClickOnly)
+            ShowTooltip();
+    }
+
+    /// <summary>
+    /// If the tooltip is click only, hitting enter or space will show the tooltip and hitting escape will hide it
+    /// </summary>
+    /// <param name="args"></param>
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (!ClickOnly)
+            return;
+
+        switch (args.Key)
+        {
+            case "Enter" or " ":
+                ShowTooltip();
+                break;
+            case "Escape":
+                HideTooltip();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Shows the tooltip with a delay if it's not click only, otherwise shows it immediately
+    /// </summary>
+    private void ShowTooltip()
+    {
+        // Don't show the tooltip if there is no text to display
+        if (string.IsNullOrWhiteSpace(Tooltip))
+            return;
+
+        // Click only tooltips stay open until dismissed so longer text can be read
+        TooltipService.Open(elementReference, Tooltip, new TooltipOptions
+        {
+            Delay = ClickOnly ? 0 : 250,
+            Duration = ClickOnly ? null : 2000
+        });
+    }
+
+    private void HideTooltip() => TooltipService.Close();
+}

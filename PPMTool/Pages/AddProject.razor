@@ -103,7 +103,9 @@ SPDX-License-Identifier: apache-2.0
                         <div class="row">
                             <div class="col-4">
                                 <RadzenLabel class="radzen-form-label" Text="Request Owner" />
-                                <RadzenIcon class="centre-align" IconStyle=IconStyle.Info Icon="info" title="This is the person who is handling the scoping activity. It can be different to the project manager who owners the delivery of the project. This can only be changed while the project is still considered a new request." /><br />
+                                <TooltipComponent Tooltip="This is the person who is handling the scoping activity. It can be different to the project manager who owners the delivery of the project. This can only be changed while the project is still considered a new request." ClickOnly="true">
+                                    <RadzenIcon class="centre-align" IconStyle=IconStyle.Info Icon="info" />
+                                </TooltipComponent><br />
                                 <RadzenDropDown class="radzen-dropdown"
                                                 @bind-Value="projectModel.RequestOwnerId"
                                                 TextProperty="Name"
@@ -172,7 +174,12 @@ SPDX-License-Identifier: apache-2.0
                                 </div>
                                 <div class="col-3">
                                     <RadzenLabel class="radzen-form-label" Text="Day Rate (£)" />
-                                    <RadzenIcon class="centre-align" IconStyle=IconStyle.Info Icon="info" title="Current cost model chosen does not require a day rate" Visible="@(projectModel.CostModel != CostModel.DayRate)" /><br />
+                                    <TooltipComponent Tooltip="Current cost model chosen does not require a day rate"
+                                                      ClickOnly="true"
+                                                      IsVisible="@(projectModel.CostModel != CostModel.DayRate)">
+                                        <RadzenIcon class="centre-align" IconStyle=IconStyle.Info Icon="info" />
+                                    </TooltipComponent>
+                                    <br />
                                     @if (projectModel.CostModel == CostModel.DayRate)
                                     {
                                         <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.01" Placeholder="0.00" @bind-Value="projectModel.DayRate" />
@@ -184,7 +191,9 @@ SPDX-License-Identifier: apache-2.0
                                 </div>
                                 <div class="col-3">
                                     <RadzenLabel class="radzen-form-label" Text="Agreed Budget (£)" />
-                                    <RadzenIcon class="centre-align" IconStyle=IconStyle.Info Icon="info" title="The agreed budget is computed from the total amount in the funding sources associated with the project" /><br />
+                                    <TooltipComponent Tooltip="The agreed budget is computed from the total amount in the funding sources associated with the project" ClickOnly="true">
+                                        <RadzenIcon class="centre-align" IconStyle=IconStyle.Info Icon="info" />
+                                    </TooltipComponent><br />
                                     <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.01" Placeholder="0.00" @bind-Value="projectModel.Budget" Disabled="true" />
                                 </div>
                             </div>

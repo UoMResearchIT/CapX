@@ -12,7 +12,9 @@ SPDX-License-Identifier: apache-2.0
 
 <div class="emblem-background">
     <RadzenStack class="mt-1" Orientation="Radzen.Orientation.Vertical" AlignItems="AlignItems.Center" Gap="0.1rem">
-        <SkillTagRarenessEmblemComponent SkillTag="SkillTag" />
+        <TooltipComponent Tooltip="@($"{SkillTag.RarenessCount} Staff with this tag")">
+            <SkillTagRarenessEmblemComponent SkillTag="SkillTag" />
+        </TooltipComponent>
         <RadzenText TextStyle="TextStyle.Body2" Text="@SkillTag.Rareness.ToString()" Style="@($"color: {SkillTag.Rareness.GetTextColourCode(ThemeService.IsDarkTheme())}; margin-bottom: 0;")" />
     </RadzenStack>
 </div>
