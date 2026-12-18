@@ -1101,6 +1101,21 @@ namespace PPMTool.Migrations.PostgreSql.Migrations
                     b.ToTable("PersonProject");
                 });
 
+            modelBuilder.Entity("ProjectInterest", b =>
+                {
+                    b.Property<int>("InterestedPeoplePersonId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InterestedProjectsProjectId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("InterestedPeoplePersonId", "InterestedProjectsProjectId");
+
+                    b.HasIndex("InterestedProjectsProjectId");
+
+                    b.ToTable("ProjectInterest");
+                });
+
             modelBuilder.Entity("SkillTagSubTask", b =>
                 {
                     b.Property<int>("SkillsRequiredSkillTagId")
@@ -1441,6 +1456,21 @@ namespace PPMTool.Migrations.PostgreSql.Migrations
                     b.HasOne("PPMTool.Data.Entities.Person", null)
                         .WithMany()
                         .HasForeignKey("FollowersPersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ProjectInterest", b =>
+                {
+                    b.HasOne("PPMTool.Data.Entities.Person", null)
+                        .WithMany()
+                        .HasForeignKey("InterestedPeoplePersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PPMTool.Data.Entities.Project", null)
+                        .WithMany()
+                        .HasForeignKey("InterestedProjectsProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
