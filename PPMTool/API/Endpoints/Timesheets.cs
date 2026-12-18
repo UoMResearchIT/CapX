@@ -247,6 +247,7 @@ public static class Timesheets
     /// </summary>
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteTimesheetEntryResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult CreateTimesheetEntry(
@@ -286,6 +287,7 @@ public static class Timesheets
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UpdateTimesheetEntryResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult UpdateTimesheetEntry(

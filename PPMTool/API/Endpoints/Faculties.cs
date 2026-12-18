@@ -138,6 +138,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteFacultyResponseDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static IResult CreateFaculty(
@@ -173,6 +174,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UpdateFacultyResponseDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static IResult UpdateFaculty(

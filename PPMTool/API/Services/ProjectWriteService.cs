@@ -425,42 +425,6 @@ namespace PPMTool.API.Services
         }
 
         /// <summary>
-        /// Validates a notes-by-CapX-project-id lookup request.
-        /// </summary>
-        /// <param name="context">Database context.</param>
-        /// <param name="capXProjectId">CapX project id to look up.</param>
-        /// <returns>Validation errors, or an empty list when valid.</returns>
-        public List<string> ValidateNotesGet(PPMToolContext context, int capXProjectId)
-        {
-            var errors = new List<string>();
-            if (projectService.GetByRTP(context, capXProjectId) == null)
-                errors.Add($"CapXProjectId {capXProjectId} does not match any Project");
-            return errors;
-        }
-
-        /// <summary>
-        /// Gets notes for a project identified by its CapX project id.
-        /// </summary>
-        /// <param name="context">Database context.</param>
-        /// <param name="capXProjectId">CapX project id to look up.</param>
-        /// <returns>Notes for the project.</returns>
-        public List<NoteDTO> GetNotesForCapXProjectId(PPMToolContext context, int capXProjectId)
-        {
-            var project = projectService.GetByRTP(context, capXProjectId)!;
-
-            var notes = context.Notes
-                .Where(n => n.Project.ProjectId == project.ProjectId)
-                .Include(n => n.Author).ThenInclude(a => a!.Person)
-                .OrderBy(n => n.CreatedDate)
-                .ToList();
-
-            return notes.Select(n => new NoteDTO(
-                n.NoteId, capXProjectId, n.Author.CASUserName, n.Author.GetName(),
-                n.HtmlContent, n.CreatedDate, n.EditedDate
-            )).ToList();
-        }
-
-        /// <summary>
         /// Validates a note update request without writing to the database.
         /// </summary>
         /// <param name="context">Database context.</param>

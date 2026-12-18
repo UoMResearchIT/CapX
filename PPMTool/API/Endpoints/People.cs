@@ -158,6 +158,7 @@ public static class People
     /// </summary>
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WritePersonResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult CreatePerson(
@@ -192,6 +193,7 @@ public static class People
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(WritePersonResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult UpdatePerson(
