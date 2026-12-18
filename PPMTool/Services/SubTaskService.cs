@@ -432,7 +432,7 @@ namespace PPMTool.Services
                     .Sum(resource => resource.BilledFTE) + additionalBilledFTE, 3);
 
                 // Get the contractual FTE from the WLM
-                var contractualFte = workloadModel.Total();
+                var contractualFte = Math.Round(workloadModel.Total(), 3);
 
                 if (assignedFte > contractualFte + tolerance)
                 {
