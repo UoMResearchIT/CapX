@@ -425,14 +425,14 @@ namespace PPMTool.Services
                 }
 
                 // Sum persisted assignments and any supplied editable assignment
-                var assignedFte = assignments
+                var assignedFte = Math.Round(assignments
                     .Where(resource =>
                         resource.SubTask!.StartDate.Date <= date &&
                         resource.SubTask.EndDate.Date >= date)
-                    .Sum(resource => resource.BilledFTE) + additionalBilledFTE;
+                    .Sum(resource => resource.BilledFTE) + additionalBilledFTE, 3);
 
                 // Get the contractual FTE from the WLM
-                var contractualFte = workloadModel.Total();
+                var contractualFte = Math.Round(workloadModel.Total(), 3);
 
                 if (assignedFte > contractualFte + tolerance)
                 {
