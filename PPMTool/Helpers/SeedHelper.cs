@@ -254,6 +254,64 @@ namespace PPMTool.Helpers
                     throw new InvalidOperationException("Person with ShortName 'CB' not found.");
                 }
 
+                // Add two absences for Bingo McTrousers. The first starts two days before the BMBaseDB RSE task
+                // ends (seeded as 20 March 2025) and runs past it, so it should be cut off at the task end.
+                // The second is upcoming and overlaps Nigel's absence on the Leadership task they share.
+                person = context.People.FirstOrDefault(x => x.ShortName == "BM");
+                if (person != null)
+                {
+                    context.Absence.AddRange(
+                        new Absence
+                        {
+                            Person = person,
+                            StartDate = ApplyDateOffset(2025, 03, 18),
+                            EndDate = ApplyDateOffset(2025, 03, 24)
+                        },
+                        new Absence
+                        {
+                            Person = person,
+                            StartDate = DateTime.Today.AddDays(1),
+                            EndDate = DateTime.Today.AddDays(3)
+                        }
+                    );
+                }
+                else
+                {
+                    throw new InvalidOperationException("Person with ShortName 'BM' not found.");
+                }
+
+                // Add a current absence with no end date for Lumpy Sprinkles
+                person = context.People.FirstOrDefault(x => x.ShortName == "LS");
+                if (person != null)
+                {
+                    context.Absence.Add(new Absence
+                    {
+                        Person = person,
+                        StartDate = DateTime.Today.AddDays(-1)
+                    });
+                }
+                else
+                {
+                    throw new InvalidOperationException("Person with ShortName 'LS' not found.");
+                }
+
+                // Add an upcoming absence lasting a single day for Ankle Goblin
+                person = context.People.FirstOrDefault(x => x.ShortName == "AG");
+                if (person != null)
+                {
+                    var absenceDate = DateTime.Today.AddDays(8);
+                    context.Absence.Add(new Absence
+                    {
+                        Person = person,
+                        StartDate = absenceDate,
+                        EndDate = absenceDate
+                    });
+                }
+                else
+                {
+                    throw new InvalidOperationException("Person with ShortName 'AG' not found.");
+                }
+
                 context.SaveChanges();
             }
         }

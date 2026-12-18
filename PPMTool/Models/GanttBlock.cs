@@ -13,12 +13,22 @@ namespace PPMTool.Models
     /// </summary>
     public class GanttBlock : IChartItem
     {
-        public GanttBlock(SubTask t, string groupName, bool isFake = false, Duty duty = Duty.ProjectWork)
+        public GanttBlock(
+            SubTask t,
+            string groupName,
+            bool isFake = false,
+            Duty duty = Duty.ProjectWork,
+            IEnumerable<Absence> absences = null,
+            DateTime? startDate = null,
+            DateTime? endDate = null)
         {
             Task = t;
             PredecessorGroupName = groupName;
             this.isFake = isFake;
-            this.BlockDuty = duty;
+            BlockDuty = duty;
+            Absences = absences?.ToList() ?? [];
+            StartDate = startDate ?? t.StartDate;
+            EndDate = endDate ?? t.EndDate;
         }
 
         /// <summary>
@@ -41,6 +51,30 @@ namespace PPMTool.Models
         /// What duty this task this block aligns to based on the subtask that it relates to.
         /// </summary>
         public Duty BlockDuty { get; private set; }
+
+        /// <summary>
+        /// The start of the range represented by this block
+        /// </summary>
+        public DateTime StartDate { get; private set; }
+
+        /// <summary>
+        /// The end of the range represented by this block
+        /// </summary>
+        public DateTime EndDate { get; private set; }
+
+        /// <summary>
+        /// The absences represented by this block. Empty for task blocks.
+        /// </summary>
+        public IReadOnlyList<Absence> Absences { get; private set; }
+
+        /// <summary>
+        /// Whether this block shows absences rather than a task
+        /// </summary>
+        /// <returns></returns>
+        public bool IsAbsence()
+        {
+            return Absences.Count > 0;
+        }
 
         public bool IsFake()
         {

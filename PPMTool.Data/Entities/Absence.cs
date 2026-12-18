@@ -32,5 +32,17 @@ namespace PPMTool.Data.Entities
         {
             return StartDate <= DateTime.Today && (EndDate == null || EndDate >= DateTime.Today);
         }
+
+        /// <summary>
+        /// Checks whether this absence lasts for the whole of the period given, with both dates inclusive.
+        /// An absence with no end date is treated as still ongoing.
+        /// </summary>
+        /// <param name="periodStart">First day of the period</param>
+        /// <param name="periodEnd">Last day of the period</param>
+        /// <returns></returns>
+        public bool CoversPeriod(DateTime periodStart, DateTime periodEnd)
+        {
+            return StartDate.Date <= periodStart.Date && (EndDate == null || EndDate.Value.Date >= periodEnd.Date);
+        }
     }
 }
