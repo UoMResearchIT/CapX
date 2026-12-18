@@ -37,18 +37,18 @@ SPDX-License-Identifier: apache-2.0
     <PackageReference Include="Blazored.LocalStorage" Version="4.5.0" />
     <PackageReference Include="Blazored.SessionStorage" Version="2.4.0" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
-    <PackageReference Include="DocX" Version="5.2.0" />
+    <PackageReference Include="DocX" Version="6.1.0" />
     <PackageReference Include="FluentDateTime" Version="3.0.0" />
     <PackageReference Include="GitInfo" Version="3.6.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="GSS.Authentication.CAS.AspNetCore" Version="6.0.1" />
+    <PackageReference Include="GSS.Authentication.CAS.AspNetCore" Version="6.1.0" />
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
-    <PackageReference Include="HtmlSanitizer" Version="11.0.74" />
+    <PackageReference Include="HtmlSanitizer" Version="11.0.90" />
     <PackageReference Include="Lorem.Universal.NET" Version="5.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
