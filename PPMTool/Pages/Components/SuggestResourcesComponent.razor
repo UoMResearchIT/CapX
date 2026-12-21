@@ -40,6 +40,19 @@ SPDX-License-Identifier: apache-2.0
         else
         {
             <CapacityLegendComponent MainColourScale="ColourScale.TrafficLights" />
+            <RadzenCard class="mt-2">
+                <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap" Gap="1rem">
+                    <RadzenText Text="Suggested resources:" TextStyle="TextStyle.Subtitle1" class="center-text" />
+                    <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.3rem">
+                        <RadzenIcon Icon="front_hand" />
+                        <RadzenText Text="Interested in this project" class="center-text" />
+                    </RadzenStack>
+                    <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.3rem">
+                        <RadzenIcon Icon="star" />
+                        <RadzenText Text="Would like to develop a required skill" class="center-text" />
+                    </RadzenStack>
+                </RadzenStack>
+            </RadzenCard>
             <CapacityChartComponent ChartModel=@chartModel Value1TooltipFormatter="@FormatValue1Tooltip" Value2TooltipFormatter="@FormatValue2Tooltip" />
         }
     }
