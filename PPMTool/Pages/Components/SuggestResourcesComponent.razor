@@ -119,7 +119,16 @@ SPDX-License-Identifier: apache-2.0
                     Min = TaskModel.StartDate.Date.ToUnixTimeMilliseconds(),
                     Max = TaskModel.EndDate.Date.ToUnixTimeMilliseconds(),
                     // Make the name column wider so long names are not cut off
-                    Labels = new YAxisLabels { MaxWidth = 300 }
+                    // The icon font is only a fallback, so names keep the normal font and just the icon characters use it
+                    Labels = new YAxisLabels
+                    {
+                        MaxWidth = 300,
+                        Style = new AxisLabelStyle
+                        {
+                            CssClass = "suggestion-resource-axis-label",
+                            FontFamily = "Helvetica, Arial, 'Material Symbols', sans-serif"
+                        }
+                    }
                 }
             },
             Fill = new Fill
@@ -445,10 +454,13 @@ SPDX-License-Identifier: apache-2.0
     /// <returns></returns>
     private string GetChartLabel(Person person)
     {
-        var group = GetSuggestionGroup(person);
-        if (group == SuggestionGroup.Interested) return $"{person.Name} (interested)";
-        if (group == SuggestionGroup.ToDevelop) return $"{person.Name} (to develop)";
-        return person.Name;
+        // Axis labels are SVG text so can't hold HTML icons, instead these are the Material Symbols
+        // characters for the same front_hand and star icons used in the legend and tooltip
+        var markers = new List<string>();
+        if (interestedPeople.Any(x => x.PersonId == person.PersonId)) markers.Add("\uE769");
+        if (peopleWantingToDevelop.Contains(person.PersonId)) markers.Add("\uF09A");
+        markers.Add(person.Name);
+        return string.Join(' ', markers);
     }
 
     /// <summary>
