@@ -565,3 +565,8 @@ span.mention {
     box-shadow: none !important;
     background: transparent !important;
 }
+
+/* Draw the icons in the suggested resources axis labels the same way as Radzen icons */
+.suggestion-resource-axis-label {
+    font-variation-settings: "FILL" var(--rz-icon-fill, 0);
+}
