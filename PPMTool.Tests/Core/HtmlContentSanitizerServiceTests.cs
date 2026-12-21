@@ -9,7 +9,7 @@ namespace PPMTool.UnitTests.Core
     [TestFixture]
     public class HtmlContentSanitizerServiceTests
     {
-        private const string PngBase64 =
+        private const string pngBase64 =
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
         private readonly HtmlContentSanitizerService sanitizer = new();
@@ -19,7 +19,7 @@ namespace PPMTool.UnitTests.Core
         [TestCase("png")]
         public void SanitizePreservesBase64RasterImagesOnImgSrc(string imageType)
         {
-            var html = $"<img src=\"data:image/{imageType};base64,{PngBase64}\">";
+            var html = $"<img src=\"data:image/{imageType};base64,{pngBase64}\">";
 
             var result = sanitizer.Sanitize(html);
 
@@ -31,13 +31,13 @@ namespace PPMTool.UnitTests.Core
         [TestCase("onclick", "alert(1)")]
         public void SanitizeRemovesEventHandlerAttributesFromImages(string attribute, string value)
         {
-            var html = $"<img src=\"data:image/png;base64,{PngBase64}\" {attribute}=\"{value}\">";
+            var html = $"<img src=\"data:image/png;base64,{pngBase64}\" {attribute}=\"{value}\">";
 
             var result = sanitizer.Sanitize(html);
 
             Assert.Multiple(() =>
             {
-                Assert.That(result, Does.Contain($"data:image/png;base64,{PngBase64}"));
+                Assert.That(result, Does.Contain($"data:image/png;base64,{pngBase64}"));
                 Assert.That(result, Does.Not.Contain(attribute));
                 Assert.That(result, Does.Not.Contain(value));
             });
@@ -66,7 +66,7 @@ namespace PPMTool.UnitTests.Core
         [TestCase("<img srcset=\"data:image/png;base64,{0} 1x\">")]
         public void SanitizeDoesNotAllowInlineImageExceptionOutsideImgSrc(string htmlTemplate)
         {
-            var result = sanitizer.Sanitize(string.Format(htmlTemplate, PngBase64));
+            var result = sanitizer.Sanitize(string.Format(htmlTemplate, pngBase64));
 
             Assert.That(result, Does.Not.Contain("data:image/"));
         }
@@ -75,7 +75,7 @@ namespace PPMTool.UnitTests.Core
         public void SanitizeRemovesHtmlInjectionAndPreservesOnlyTheSafeImageAttribute()
         {
             var html =
-                $"<img src='data:image/png;base64,{PngBase64}' " +
+                $"<img src='data:image/png;base64,{pngBase64}' " +
                 "onerror='alert(1)' onload='alert(1)' style='background:url(javascript:alert(1))'>" +
                 "<script>alert(1)</script>";
 
@@ -83,7 +83,7 @@ namespace PPMTool.UnitTests.Core
 
             Assert.Multiple(() =>
             {
-                Assert.That(result, Does.Contain($"data:image/png;base64,{PngBase64}"));
+                Assert.That(result, Does.Contain($"data:image/png;base64,{pngBase64}"));
                 Assert.That(result, Does.Not.Contain("onerror"));
                 Assert.That(result, Does.Not.Contain("onload"));
                 Assert.That(result, Does.Not.Contain("javascript:"));
