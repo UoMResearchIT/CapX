@@ -477,11 +477,11 @@ SPDX-License-Identifier: apache-2.0
             numberMatched = matches.Count();
         }
         var message = interestedPeople.Any(x => x.PersonId == person.PersonId)
-            ? "<div>Has expressed an interest in this project</div>"
+            ? "<div class=\"d-flex align-items-center gap-2 mb-1\"><i class=\"rzi\" aria-hidden=\"true\">front_hand</i><span>Has expressed an interest in this project</span></div>"
             : string.Empty;
         if (peopleWantingToDevelop.Contains(person.PersonId))
         {
-            message += "<div>Would like to develop a required skill</div>";
+            message += "<div class=\"d-flex align-items-center gap-2 mb-1\"><i class=\"rzi\" aria-hidden=\"true\">star</i><span>Would like to develop a required skill</span></div>";
         }
         message += $"{numberMatched} Matched Skill(s): ";
         if (numberMatched > 0)
