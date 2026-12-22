@@ -26,7 +26,8 @@ namespace PPMTool.Pages
             All,
             Funded,
             Finished,
-            Unmet
+            Unmet,
+            Interested
         }
 
         // Gives us the display order
@@ -126,6 +127,11 @@ namespace PPMTool.Pages
                     // Just include funded and active
                     projectsToShow = allProjectsNotCancelled
                         .Where(x => x.Project.ProjectStatus.IsActive() || x.Project.ProjectStatus == ProjectStatus.Funded);
+                }
+                else if (viewMode == ViewMode.Interested)
+                {
+                    projectsToShow = allProjectsNotCancelled
+                        .Where(x => IsInterested(x.Project));
                 }
 
                 // Filter on date and order for all
@@ -255,6 +261,7 @@ namespace PPMTool.Pages
             }
 
             LogInformation($"{(isWithdrawing ? "Withdrew" : "Expressed")} interest in project {project.GetSensibleObjectName()}");
+            FilterProjects();
         }
     }
 }

@@ -33,15 +33,20 @@ SPDX-License-Identifier: apache-2.0
             <RadzenDatePicker @bind-Value="endDate" ShowTime="false" DateFormat="dd/MM/yyyy" Name="EndDate" AllowClear="true" Change="FilterProjects" Disabled="@Loading" />
             <RadzenLabel Text="Group By Status:" Component="CheckBox1" class="rz-ms-2" />
             <RadzenCheckBox TValue="bool" Value=@groupByStatus Change=@(args => { groupByStatus = args; FilterProjects(); }) Name="CheckBox1" Disabled="@Loading" />
-            <RadzenLabel Text="Filter By Status:" Component="SelectBar" class="rz-ms-2" />
-            <RadzenSelectBar Name="SelectBar" @bind-Value=@viewMode TValue="ViewMode" Change="@(args => FilterProjects())" Disabled="@Loading">
-                <Items>
-                    <RadzenSelectBarItem Text="All" Value="ViewMode.All" />
-                    <RadzenSelectBarItem Text="Funded" Value="ViewMode.Funded" />
-                    <RadzenSelectBarItem Text="Finished" Value="ViewMode.Finished" />
-                    <RadzenSelectBarItem Text="Unmet" Value="ViewMode.Unmet" />
-                </Items>
-            </RadzenSelectBar>
+            <RadzenStack Orientation="Radzen.Orientation.Horizontal"
+                         AlignItems="AlignItems.Center"
+                         Gap="0.5rem">
+                <RadzenLabel Text="Filter Projects:" Component="SelectBar" class="rz-ms-2" />
+                <RadzenSelectBar Name="SelectBar" @bind-Value=@viewMode TValue="ViewMode" Change="@(args => FilterProjects())" Disabled="@Loading">
+                    <Items>
+                        <RadzenSelectBarItem Text="All" Value="ViewMode.All" />
+                        <RadzenSelectBarItem Text="Funded" Value="ViewMode.Funded" />
+                        <RadzenSelectBarItem Text="Finished" Value="ViewMode.Finished" />
+                        <RadzenSelectBarItem Text="Unmet" Value="ViewMode.Unmet" />
+                        <RadzenSelectBarItem Text="Interested" Value="ViewMode.Interested" />
+                    </Items>
+                </RadzenSelectBar>
+            </RadzenStack>
             @if (FeatureService.IsFeatureEnabled(FeatureType.Skills))
             {
                 <RadzenLabel Text="Filter By Skill Tag:" Component="SelectBar" class="rz-ms-2" />
