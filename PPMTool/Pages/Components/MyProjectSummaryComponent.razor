@@ -49,12 +49,26 @@ SPDX-License-Identifier: apache-2.0
                 </RadzenStack>
             </RadzenStack>
         }
-        <RadzenStack class="col-4 p-1" Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.End" JustifyContent="JustifyContent.End" Gap="0.3rem" Wrap="FlexWrap.Wrap">
+        <RadzenStack class="col-4 p-1" Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.End" Gap="0.3rem" Wrap="FlexWrap.Wrap">
             <RadzenSplitButton ButtonStyle="ButtonStyle.Primary" Text="Details" Icon="info" Click="@(item => DetailsButtonClicked(item, Project))">
                 <ChildContent>
                     <RadzenSplitButtonItem Text="Details in New Tab" Value="NewWindow" />
                 </ChildContent>
             </RadzenSplitButton>
+            <TooltipComponent Tooltip="@InterestTooltip"
+                              ClickOnly="true"
+                              Style="cursor: pointer;">
+                <RadzenBadge BadgeStyle="BadgeStyle.Light"
+                             Style="display: inline-flex; align-items: center; height: 2.25rem; padding: 0 0.75rem; box-sizing: border-box;">
+                    <RadzenStack Orientation="Radzen.Orientation.Horizontal" Gap="0.1rem" AlignItems="AlignItems.Center">
+                        <RadzenIcon Icon="front_hand" IconStyle="IconStyle.Primary" />
+                        <RadzenText Text="@InterestCount.ToString()"
+                                    TextStyle="TextStyle.Body2"
+                                    TextAlign="TextAlign.Center"
+                                    Style="margin-bottom: 0" />
+                    </RadzenStack>
+                </RadzenBadge>
+            </TooltipComponent>
             <RadzenButton Click=@(args => EditProject(Project)) Icon="edit" Disabled="@(!EditAuthorised)" MouseEnter="@(args => ShowTooltip?.Invoke(args, "Edit Project"))" />
             @if (financeEnabled)
             {
@@ -109,6 +123,20 @@ SPDX-License-Identifier: apache-2.0
     private bool financeEnabled;
     private string borderClass;
     private ButtonStyle buttonStyle;
+    private int InterestCount => Project?.InterestedPeople.Count ?? 0;
+    private string InterestTooltip
+    {
+        get
+        {
+            if (InterestCount == 0) return "There are no expressions of interest in this project.";
+
+            var names = Project.InterestedPeople
+                .Select(person => person.Name)
+                .OrderBy(name => name);
+
+            return $"{InterestCount} interested: {string.Join(", ", names)}";
+        }
+    }
 
     override protected void OnInitialized()
     {
