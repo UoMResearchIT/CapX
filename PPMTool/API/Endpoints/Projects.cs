@@ -178,7 +178,7 @@ public static class Projects
         {
             if (!capxProjectId.HasValue || capxProjectId.Value <= 0)
             {
-                logger.LogWarning("API: GetProjectByCapXProjectId: Invalid ID {ProjectId}", capxProjectId);
+                logger.LogWarning("API: GetProjectByCapXProjectId: Invalid CapXProjectId {CapXProjectId}", capxProjectId);
                 return Results.BadRequest("ID must be greater than zero.");
             }
 
@@ -199,7 +199,7 @@ public static class Projects
 
             if (project == null)
             {
-                logger.LogWarning("API: GetProjectByCapXProjectId: No project found for ID {ProjectId}", capxProjectId);
+                logger.LogWarning("API: GetProjectByCapXProjectId: No project found for CapXProjectId {CapXProjectId}", capxProjectId);
                 return Results.NotFound();
             }
 
@@ -224,7 +224,7 @@ public static class Projects
                 Description: project.Description
             );
 
-            logger.LogInformation("API: GetProjectByCapXProjectId: Returned project record for ID {ProjectId}", capxProjectId);
+            logger.LogInformation("API: GetProjectByCapXProjectId: Returned project record for CapXProjectId {CapXProjectId}", capxProjectId);
             return Results.Json(dto);
         }
         catch (Exception ex)
@@ -359,12 +359,7 @@ public static class Projects
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<NoteDTO>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    /// Get a Project's Notes, identified by CapXProjectId. A Project with no Notes gives an empty list.
-    /// </summary>
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<NoteDTO>))]
-    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult GetNotes(
         PPMToolContext context,
@@ -396,7 +391,7 @@ public static class Projects
             if (project == null)
             {
                 logger.LogWarning("API: GetNotes: No project found for CapXProjectId {CapXProjectId}", capxProjectId);
-                return Results.BadRequest("No project found for the specified ID.");
+                return Results.NotFound("No project found for the specified ID.");
             }
 
             // Get the notes
