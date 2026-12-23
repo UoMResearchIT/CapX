@@ -28,6 +28,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<SubTaskDTO>))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetAllSubTasksAsync(
             PPMToolContext context,
@@ -53,7 +54,7 @@ namespace PPMTool.API.Endpoints
                     logger.LogWarning(
                         "API: GetAllSubTasks: Caller does not have permission to access sub-task data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var subTasks = await context.SubTasks
@@ -100,6 +101,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SubTaskDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetSubTaskByIdAsync(
@@ -126,7 +128,7 @@ namespace PPMTool.API.Endpoints
                     logger.LogWarning(
                         "API: GetSubTaskById: Caller does not have permission to access sub-task data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var subTask = await context.SubTasks
@@ -173,6 +175,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteSubTaskResponseDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static IResult CreateSubTask(
@@ -208,6 +211,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UpdateSubTaskResponseDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static IResult UpdateSubTask(

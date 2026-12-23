@@ -7,22 +7,22 @@ namespace PPMTool.Tests.API.FundingSources
     public class AuthorizationTests : BaseApiTest
     {
         [Test]
-        public async Task GetAllFundingSourcesAsNonManagerShouldReturnUnauthorised()
+        public async Task GetAllFundingSourcesAsNonManagerShouldReturnForbidden()
         {
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"fundingSources/getAll?projectId={ProjectId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Forbidden));
             }
         }
 
         [Test]
-        public async Task GetFundingSourceByIdAsNonManagerShouldReturnUnauthorised()
+        public async Task GetFundingSourceByIdAsNonManagerShouldReturnForbidden()
         {
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"fundingSources/getById?fundingSourceId={FundingSourceId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Forbidden));
             }
         }
     }

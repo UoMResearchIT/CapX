@@ -27,6 +27,7 @@ public static class Assignments
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<AssignmentDTO>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetAssignmentDataAsync(
         PPMToolContext context,
@@ -86,7 +87,7 @@ public static class Assignments
             if (!canAccess)
             {
                 logger.LogWarning("API: GetAssignmentData: Caller does not have permission to access the data.");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             // Get the assignment chunks for the given date range

@@ -187,9 +187,8 @@ public static class GeneralHelpers
     }
 
     /// <summary>
-    /// Shared gate for the write endpoints, and for the reads that sit alongside them
-    /// (notes, tasks and resourcing): checks that the write endpoints are enabled and
-    /// that the caller is a Superuser.
+    /// Shared gate for write endpoints.
+    /// Returns 403 when writes are disabled or the caller is not a Superuser.
     /// </summary>
     /// <param name="settingsService"></param>
     /// <param name="http"></param>

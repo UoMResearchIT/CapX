@@ -29,6 +29,8 @@ public static class Timesheets
     /// <param name="asCsv">Whether the returned data should be as a CSV download. Default is JSON if not present.</param>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<TimesheetsDTO>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetTimesheetEntriesForPersonForDateRange(
@@ -76,7 +78,7 @@ public static class Timesheets
             if (!canAccess)
             {
                 logger.LogWarning($"API: GetTimesheetEntriesForPersonForDateRange: Caller does not have permission to access the data!");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             // Normalise date range to full days
@@ -141,6 +143,7 @@ public static class Timesheets
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult GetTimesheetBookingsByCodeAndTask(
         PPMToolContext context,
@@ -159,7 +162,7 @@ public static class Timesheets
             if (!GeneralHelpers.IsSuperUserOrManager(user))
             {
                 logger.LogWarning($"API: GetTimesheetBookingsByCodeTask: User does not have permission to access booking data");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             // Validate required parameters
@@ -247,6 +250,7 @@ public static class Timesheets
     /// </summary>
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteTimesheetEntryResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult CreateTimesheetEntry(
@@ -286,6 +290,7 @@ public static class Timesheets
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UpdateTimesheetEntryResponseDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult UpdateTimesheetEntry(

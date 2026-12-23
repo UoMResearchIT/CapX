@@ -24,6 +24,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<FacultyDTO>))]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetAllFacultiesAsync(
             PPMToolContext context,
@@ -38,7 +39,7 @@ namespace PPMTool.API.Endpoints
                 {
                     logger.LogWarning("API: GetAllFaculties: Caller does not have permission to access faculty data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var faculties = await context.Faculties
@@ -74,6 +75,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(FacultyDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetFacultyByIdAsync(
@@ -99,7 +101,7 @@ namespace PPMTool.API.Endpoints
                 {
                     logger.LogWarning("API: GetFacultyById: Caller does not have permission to access faculty data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var faculty = await context.Faculties
@@ -138,6 +140,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(WriteFacultyResponseDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static IResult CreateFaculty(
@@ -173,6 +176,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UpdateFacultyResponseDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(WriteErrorDTO))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static IResult UpdateFaculty(

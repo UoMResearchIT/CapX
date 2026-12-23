@@ -22,6 +22,7 @@ public static class Skills
     /// <param name="context"></param>
     /// <param name="logger"></param>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<SkillTagDTO>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public static async Task<IResult> GetAllSkillTagsAsync(
@@ -63,6 +64,7 @@ public static class Skills
     /// <param name="logger"></param>
     /// <param name="name">The name of the person to query with spaces replaced with underscores.</param>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<SkillTagDTO>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public static async Task<IResult> GetAllSkillsTagsForPersonAsync(
@@ -118,6 +120,7 @@ public static class Skills
     /// <param name="skillTagService"></param>
     /// <param name="includeLeavers">Whether to include former staff in the data</param>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<PersonSkillsDTO>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public static async Task<IResult> GetAllPeopleWithSkillTagsAsync(
@@ -158,6 +161,7 @@ public static class Skills
     /// <param name="logger"></param>
     /// <param name="subTaskId">The sub-task ID.</param>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<SkillTagDTO>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -206,6 +210,7 @@ public static class Skills
     /// <param name="logger"></param>
     /// <param name="projectId">The project ID.</param>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<SkillTagDTO>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

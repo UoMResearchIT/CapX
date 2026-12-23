@@ -7,22 +7,22 @@ namespace PPMTool.Tests.API.FinancialReferences
     public class AuthorizationTests : BaseApiTest
     {
         [Test]
-        public async Task GetAllFinancialReferencesAsNonManagerShouldReturnUnauthorised()
+        public async Task GetAllFinancialReferencesAsNonManagerShouldReturnForbidden()
         {
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync("financialReferences/getAll");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Forbidden));
             }
         }
 
         [Test]
-        public async Task GetFinancialReferenceByFinancialYearAsNonManagerShouldReturnUnauthorised()
+        public async Task GetFinancialReferenceByFinancialYearAsNonManagerShouldReturnForbidden()
         {
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"financialReferences/getByFinancialYear?financialYear={FinancialYear}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Forbidden));
             }
         }
     }
