@@ -130,8 +130,11 @@ namespace PPMTool.Services
                 .Include(p => p.ProjectManager)
                 .Include(p => p.InnateActivity)
                 .Include(p => p.Followers)
+                .Include(p => p.InterestedPeople)
                 .Include(p => p.FundingSources)
                 .Include(p => p.RequestOwner)
+                // Stops the lists multiplying rows on PostgreSQL and SQL Server. SQLite already does this.
+                .AsSplitQuery()
                 .ToList();
         }
 

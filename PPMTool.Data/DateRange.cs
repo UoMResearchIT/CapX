@@ -7,12 +7,12 @@ using PPMTool.Data.Interfaces;
 namespace PPMTool.Data
 {
     /// <summary>
-    /// A helper class to assist with finding how much of the tasks run during a financial year
+    /// Represents a closed date range with inclusive start and end dates.
     /// </summary>
     public class DateRange : IWithin
     {
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        public virtual DateTime StartDate { get; set; }
+        public virtual DateTime EndDate { get; set; }
 
         /// <summary>
         /// Method to determine whether a testdate is in the date range [startDate endDate].
@@ -38,18 +38,6 @@ namespace PPMTool.Data
         public static bool IsWithin(DateTime testStart, DateTime testEnd, DateTime startDate, DateTime endDate)
         {
             return startDate.Date <= testEnd.Date && endDate.Date >= testStart.Date;
-        }
-
-        /// <inheritdoc />
-        public bool IsWithin(DateTime testDate)
-        {
-            return IsWithin(testDate, StartDate, EndDate);
-        }
-
-        /// <inheritdoc />
-        public bool IsWithin(DateTime startDate, DateTime endDate)
-        {
-            return IsWithin(StartDate, EndDate, startDate, endDate);
         }
     }
 }
