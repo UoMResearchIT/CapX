@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: apache-2.0
 
 using System.ComponentModel.DataAnnotations;
+using PPMTool.Data;
 using PPMTool.Data.Enums;
 
 namespace PPMTool.Data.Entities
@@ -471,7 +472,7 @@ namespace PPMTool.Data.Entities
             }
 
             // If we have a defined window then include tasks where any part of the task runs in the window
-            return IsWithin(startDate ?? DateTime.Today, endDate ?? DateTime.Today) ? UnmetDemand : 0;
+            return this.IsWithin(startDate ?? DateTime.Today, endDate ?? DateTime.Today) ? UnmetDemand : 0;
         }
 
         /// <summary>

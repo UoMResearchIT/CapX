@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: apache-2.0
 
+using PPMTool.Data;
 using PPMTool.Enums;
 using PPMTool.Models.Interfaces;
 
@@ -11,12 +12,8 @@ namespace PPMTool.Models
     /// Represents an aggregation of the assignments of a particular person for the purposes of plotting.
     /// Can hold a couple of values that can vary in meaning depending on the chart being used.
     /// </summary>
-    public class ChartItem : IChartItem
+    public class ChartItem : DateRange, IChartItem
     {
-        public DateTime StartDate { get; }
-
-        public DateTime EndDate { get; }
-
         public double Value1 { get; }
 
         public double Value2 { get; }

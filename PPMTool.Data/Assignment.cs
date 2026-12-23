@@ -17,20 +17,15 @@ namespace PPMTool.Data
 
         public SubTask SubTask { get; private set; }
 
+        public DateTime StartDate => SubTask.StartDate;
+
+        public DateTime EndDate => SubTask.EndDate;
+
         public Assignment(SubTask subTask, ProjectStatus projectStatus)
         {
             SubTask = subTask;
             ProjectStatus = projectStatus;
         }
 
-        public bool IsWithin(DateTime testDate)
-        {
-            return SubTask.IsWithin(testDate);
-        }
-
-        public bool IsWithin(DateTime startDate, DateTime endDate)
-        {
-            return SubTask.IsWithin(startDate, endDate);
-        }
     }
 }

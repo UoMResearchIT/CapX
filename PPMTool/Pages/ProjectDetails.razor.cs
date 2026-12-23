@@ -87,6 +87,7 @@ namespace PPMTool.Pages
         // Chart stuff
         private List<GanttBlock> confirmedBlocks;
         private List<GanttBlock> provisionalBlocks;
+        private List<GanttBlock> absenceBlocks;
         private List<ChartHelper.WeeklyTaskEffort> burnUpChartSource;
         private ApexChartOptions<GanttBlock> ganttChartOptions;
         private ApexChartOptions<ChartHelper.WeeklyTaskEffort> burnUpChartOptions;
@@ -151,6 +152,7 @@ namespace PPMTool.Pages
         private bool financeEnabled;
         private bool timesheetsEnabled;
         private bool skillsEnabled;
+        private bool absencesEnabled;
 
         /// <summary>
         /// Mention state
@@ -191,6 +193,7 @@ namespace PPMTool.Pages
             financeEnabled = FeatureService.IsFeatureEnabled(FeatureType.ProjectFinance);
             timesheetsEnabled = FeatureService.IsFeatureEnabled(FeatureType.Timesheets);
             skillsEnabled = FeatureService.IsFeatureEnabled(FeatureType.Skills);
+            absencesEnabled = FeatureService.IsFeatureEnabled(FeatureType.Absences);
             abbrev = GetSetting(SettingType.ProjectAbbreviation);
             LogInformation("Viewing project details");
         }
@@ -542,6 +545,11 @@ namespace PPMTool.Pages
                 out provisionalBlocks
             );
 
+            // Absences are a separate series, with their blocks placed on the row of the task they affect
+            absenceBlocks = absencesEnabled
+                ? allBlocks.SelectMany(BuildAbsenceBlocksForTask).ToList()
+                : new List<GanttBlock>();
+
             // Update the UI                    
             isCurrentUserFollowing = project.Followers.Any(x => x.Name == ActiveUser?.Name) ||
                 project.ProjectManager?.Name == ActiveUser?.Name;
@@ -600,6 +608,87 @@ namespace PPMTool.Pages
             // Update the Gantt chart axis limits
             UpdateScheduleChartAxisLimits();
             Debug.WriteLine("** [Project Details] ...Finished Loading Gantt!");
+        }
+
+        /// <summary>
+        /// Builds the absence blocks for a single task, so that absences of the assigned resources are
+        /// shown on the row of the task they affect. Absences of different people can overlap and
+        /// overlapping bars hide each other on the chart so the task is split into periods in which
+        /// the same people are absent throughout and each period with an absence becomes one block.
+        /// </summary>
+        /// <param name="taskBlock">The block of the task to build the absence blocks for</param>
+        /// <returns></returns>
+        private static List<GanttBlock> BuildAbsenceBlocksForTask(GanttBlock taskBlock)
+        {
+            var absenceBlocks = new List<GanttBlock>();
+            var task = taskBlock.Task;
+
+            // Every absence of everyone assigned to the task. Those outside the task dates need no
+            // filtering here as they never cover a period of the task.
+            var absences = task.AssignedResources.SelectMany(r => r.Person.Absences).ToList();
+
+            foreach (var period in GetAbsencePeriods(task, absences))
+            {
+                var absencesInPeriod = absences.Where(x => x.CoversPeriod(period.Start, period.End)).ToList();
+
+                // Periods in which nobody is absent get no block
+                if (absencesInPeriod.Count > 0)
+                {
+                    absenceBlocks.Add(new GanttBlock(
+                        task,
+                        taskBlock.PredecessorGroupName,
+                        duty: taskBlock.BlockDuty,
+                        absences: absencesInPeriod,
+                        startDate: period.Start,
+                        endDate: period.End
+                    ));
+                }
+            }
+
+            return absenceBlocks;
+        }
+
+        /// <summary>
+        /// Splits the task into periods, in date order, in which the same people are absent throughout.
+        /// The periods cover the whole task, so they include the periods in which nobody is absent.
+        /// </summary>
+        /// <param name="task">The task to split into periods</param>
+        /// <param name="absences">The absences of the resources assigned to the task</param>
+        /// <returns>The first and last day of each period</returns>
+        private static List<(DateTime Start, DateTime End)> GetAbsencePeriods(SubTask task, List<Absence> absences)
+        {
+            var taskStart = task.StartDate.Date;
+            var dayAfterTaskEnd = task.EndDate.Date.AddDays(1);
+
+            // A new period starts at the task start, at the start of each absence and on the day after each
+            // absence ends. The day after the task ends is added so that the last period has an end.
+            var periodStartDates = new List<DateTime> { taskStart, dayAfterTaskEnd };
+            foreach (var absence in absences)
+            {
+                periodStartDates.Add(absence.StartDate.Date);
+
+                // An absence with no end date carries on until the task ends
+                if (absence.EndDate != null)
+                {
+                    periodStartDates.Add(absence.EndDate.Value.Date.AddDays(1));
+                }
+            }
+
+            // Dates outside the task are dropped, which trims the absences to the task dates
+            periodStartDates = periodStartDates
+                .Where(x => x >= taskStart && x <= dayAfterTaskEnd)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
+            // Each period runs from its start date up to the day before the next period starts
+            var periods = new List<(DateTime Start, DateTime End)>();
+            for (var i = 0; i < periodStartDates.Count - 1; i++)
+            {
+                periods.Add((periodStartDates[i], periodStartDates[i + 1].AddDays(-1)));
+            }
+
+            return periods;
         }
 
         /// <summary>
@@ -1325,8 +1414,15 @@ namespace PPMTool.Pages
             // Only so the navigation when in project view mode
             if (dataPoint.IsSelected)
             {
-                var task = dataPoint.DataPoint.Items.FirstOrDefault()?.Task;
-                if (task == null) return;
+                var selectedBlock = dataPoint.DataPoint.Items.FirstOrDefault();
+
+                // Absence blocks are for information only, so clicking one does not open the task
+                if (selectedBlock == null || selectedBlock.IsAbsence())
+                {
+                    return;
+                }
+
+                var task = selectedBlock.Task;
                 Debug.WriteLine($"** Selected {task.Name}. Navigating to task edit page...");
                 EditTask(task);
             }

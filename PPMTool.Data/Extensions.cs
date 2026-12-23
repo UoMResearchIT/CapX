@@ -6,11 +6,28 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using PPMTool.Data.Context;
 using PPMTool.Data.Entities;
+using PPMTool.Data.Interfaces;
 
 namespace PPMTool.Data
 {
     public static class Extensions
     {
+        /// <summary>
+        /// Determines whether a date falls within the range, including both endpoints.
+        /// </summary>
+        public static bool IsWithin(this IWithin range, DateTime testDate)
+        {
+            return DateRange.IsWithin(testDate, range.StartDate, range.EndDate);
+        }
+
+        /// <summary>
+        /// Determines whether the range overlaps the supplied inclusive date range.
+        /// </summary>
+        public static bool IsWithin(this IWithin range, DateTime startDate, DateTime endDate)
+        {
+            return DateRange.IsWithin(range.StartDate, range.EndDate, startDate, endDate);
+        }
+
         /// <summary>
         /// Find the sum of a value in a collection, rounded to a specified number of decimal places.
         /// </summary>
