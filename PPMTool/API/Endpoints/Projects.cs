@@ -390,7 +390,7 @@ public static class Projects
             }
 
             // Try get the project by RTP
-            var project = projectService.GetByRTP(context, capxProjectId)!;
+            var project = projectService.GetByRTP(context, capxProjectId);
 
             if (project == null)
             {
