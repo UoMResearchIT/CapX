@@ -353,6 +353,13 @@ public static class Projects
     }
 
     /// <summary>
+    /// Get a Project's Notes, identified by CapXProjectId. Needs a Manager or Superuser key.
+    /// A Project with no Notes gives an empty list.
+    /// </summary>
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<NoteDTO>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     /// Get a Project's Notes, identified by CapXProjectId. A Project with no Notes gives an empty list.
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<NoteDTO>))]
