@@ -448,31 +448,31 @@ namespace PPMTool.Pages
                     // Get the budget for all confirmed projects this week
                     var budgetYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return x.Budget / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return x.Budget / GetProjectDurationInWeeks(x);
                     });
 
                     // Get the funds received for all confirmed projects this week
                     var receivedYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return PaymentService.GetFundsReceived(context, x.ProjectId) / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return PaymentService.GetFundsReceived(context, x.ProjectId) / GetProjectDurationInWeeks(x);
                     });
 
                     // Get the planned costs for all confirmed projects this week
                     var plannedYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return x.PlannedCost / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return x.PlannedCost / GetProjectDurationInWeeks(x);
                     });
 
                     // Get the actual costs for all confirmed projects this week
                     var actualYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return x.ActualCost / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return x.ActualCost / GetProjectDurationInWeeks(x);
                     });
 
                     // Get the request income for all confirmed projects this week
                     var requestedYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return InvoiceService.GetFundsRequested(context, x.ProjectId) / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return InvoiceService.GetFundsRequested(context, x.ProjectId) / GetProjectDurationInWeeks(x);
                     });
 
                     // People //
