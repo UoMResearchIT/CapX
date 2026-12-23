@@ -240,7 +240,7 @@ SPDX-License-Identifier: apache-2.0
                                                     }
                                                     @if (isAbsence)
                                                     {
-                                                        <h4>Absent: @string.Join(", ", block.Absences.Select(x => x.Person.Name).Distinct())</h4>
+                                                        <h4><RadzenIcon Icon="beach_access" /> @string.Join(", ", block.Absences.Select(x => x.Person.Name).Distinct())</h4>
                                                     }
                                                     else
                                                     {
@@ -263,9 +263,9 @@ SPDX-License-Identifier: apache-2.0
                         </RadzenCard>
 
                         <div class="my-2">
-                            <RadzenStack Orientation="Radzen.Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" Wrap="FlexWrap.Wrap">
+                            <RadzenStack Orientation="Radzen.Orientation.Horizontal" JustifyContent="JustifyContent.Left" Wrap="FlexWrap.Wrap" Style="column-gap: 2rem; row-gap: 0.3rem;">
                                 <RadzenStack Orientation="Radzen.Orientation.Horizontal" Wrap="FlexWrap.Wrap" Gap="0.4rem" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center">
-                                    <RadzenText Text="Unmet Demand:" TextStyle="TextStyle.Subtitle1" Style="margin-bottom: -0.2rem" />
+                                    <RadzenText Text="Unmet Demand:" TextStyle="TextStyle.Subtitle1" />
                                     <RadzenStack Gap="0.2rem" Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
                                         <svg width=20 height=20 xmlns="http://www.w3.org/2000/svg"> <circle r="10" cx="10" cy="10" fill="@ChartItem.GetColourStringPercentage(100)" /></svg>
                                         <RadzenText Text="None" class="center-text" />
@@ -282,17 +282,18 @@ SPDX-License-Identifier: apache-2.0
                                         <svg width=20 height=20 xmlns="http://www.w3.org/2000/svg"> <circle r="10" cx="10" cy="10" fill="@ChartItem.GetColourStringPercentage(150)" /></svg>
                                         <RadzenText Text="&gt;50%" class="center-text" />
                                     </RadzenStack>
-                                    @if (absencesEnabled)
-                                    {
-                                        <RadzenStack Gap="0.2rem" Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
-                                            <svg width=20 height=20 xmlns="http://www.w3.org/2000/svg"><circle r="10" cx="10" cy="10" fill="var(--rz-info)" /></svg>
-                                            <RadzenText Text="Absence" class="center-text" />
-                                        </RadzenStack>
-                                    }
                                 </RadzenStack>
 
+                                @if (absencesEnabled)
+                                {
+                                    <RadzenStack Gap="0.2rem" Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
+                                        <RadzenText Text="Absence:" TextStyle="TextStyle.Subtitle1" />
+                                        <svg width=20 height=20 xmlns="http://www.w3.org/2000/svg"><circle r="10" cx="10" cy="10" fill="var(--rz-info)" /></svg>
+                                    </RadzenStack>
+                                }
+
                                 <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center">
-                                    <RadzenText Text="Group Linked Tasks" TextStyle="TextStyle.Subtitle1" Style="margin-bottom: -0.2rem" />
+                                    <RadzenText Text="Group Linked Tasks:" TextStyle="TextStyle.Subtitle1" />
                                     <RadzenSwitch Value="@groupLinkedTasks" Change="@GroupTasksChanged" />
                                 </RadzenStack>
                             </RadzenStack>
