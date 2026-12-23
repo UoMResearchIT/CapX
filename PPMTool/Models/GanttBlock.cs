@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: apache-2.0
 
+using PPMTool.Data;
 using PPMTool.Data.Entities;
 using PPMTool.Data.Enums;
 using PPMTool.Models.Interfaces;
@@ -11,7 +12,7 @@ namespace PPMTool.Models
     /// <summary>
     /// Represents a block on the schedule chart
     /// </summary>
-    public class GanttBlock : IChartItem
+    public class GanttBlock : DateRange, IChartItem
     {
         public GanttBlock(
             SubTask t,
@@ -53,16 +54,6 @@ namespace PPMTool.Models
         public Duty BlockDuty { get; private set; }
 
         /// <summary>
-        /// The start of the range represented by this block
-        /// </summary>
-        public DateTime StartDate { get; private set; }
-
-        /// <summary>
-        /// The end of the range represented by this block
-        /// </summary>
-        public DateTime EndDate { get; private set; }
-
-        /// <summary>
         /// The absences represented by this block. Empty for task blocks.
         /// </summary>
         public IReadOnlyList<Absence> Absences { get; private set; }
@@ -76,6 +67,10 @@ namespace PPMTool.Models
             return Absences.Count > 0;
         }
 
+        /// <summary>
+        /// Gets whether the block is fake.
+        /// </summary>
+        /// <returns><see langword="true"/> if the block is fake; otherwise, <see langword="false"/>.</returns>
         public bool IsFake()
         {
             return isFake;

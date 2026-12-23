@@ -7,12 +7,12 @@ using PPMTool.Data.Interfaces;
 namespace PPMTool.Data
 {
     /// <summary>
-    /// A helper class to assist with finding how much of the tasks run during a financial year
+    /// Represents a closed date range with inclusive start and end dates.
     /// </summary>
     public class DateRange : IWithin
     {
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        public virtual DateTime StartDate { get; set; }
+        public virtual DateTime EndDate { get; set; }
 
         /// <summary>
         /// Method to determine whether a testdate is in the date range [startDate endDate].

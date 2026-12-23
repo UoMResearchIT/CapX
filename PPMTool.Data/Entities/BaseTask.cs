@@ -10,36 +10,26 @@ namespace PPMTool.Data.Entities
     /// <summary>
     /// Represents a task with durations and costs
     /// </summary>
-    public abstract class BaseTask : CostedItem, IWithin
+    public abstract class BaseTask : DateRange
     {
         [Required]
         public string Name { get; set; } = null!;
 
-        public DateTime StartDate { get; set; } = DateTime.Today;
+        public override DateTime StartDate { get; set; } = DateTime.Today;
 
-        public DateTime EndDate { get; set; }
+        public override DateTime EndDate { get; set; }
 
-        /// <summary>
-        /// Method to determine whether a date is in the range [task.startDate task.endDate].
-        /// If end date and start date are the same evaluates against start date.
-        /// </summary>
-        /// <param name="testDate">Date to test</param>
-        /// <returns></returns>
-        public bool IsWithin(DateTime testDate)
-        {
-            return DateRange.IsWithin(testDate, StartDate, EndDate);
-        }
+        public double PlannedWorkHours { get; set; }
 
-        /// <summary>
-        /// Method to determine whether any part of the task runs within a date range [startDate endDate].
-        /// </summary>
-        /// <param name="startDate"></param>
-        /// <param name="endDate"></param>
-        /// <returns></returns>
-        public bool IsWithin(DateTime startDate, DateTime endDate)
-        {
-            return DateRange.IsWithin(StartDate, EndDate, startDate, endDate);
-        }
+        public double ActualWorkHours { get; set; }
+
+        public double PlannedCost { get; set; }
+
+        public double ActualCost { get; set; }
+
+        public double PlannedIndirectCost { get; set; }
+
+        public double ActualIndirectCost { get; set; }
 
         /// <summary>
         /// Computes how many days this task runs in the given week assuming that currentWeekStart is a Monday

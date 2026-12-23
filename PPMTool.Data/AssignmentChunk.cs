@@ -56,16 +56,15 @@ namespace PPMTool.Data
         /// </summary>
         public double PlannedCost { get; set; }
 
-        private DateTime startDate;
-        public new DateTime StartDate
+        public override DateTime StartDate
         {
-            get => startDate;
+            get => base.StartDate;
             set
             {
-                if (startDate != value)
+                if (base.StartDate != value)
                 {
-                    startDate = value;
-                    FinancialYear = FinancialReference.GetFinancialYear(startDate);
+                    base.StartDate = value;
+                    FinancialYear = FinancialReference.GetFinancialYear(value);
                 }
             }
         }
