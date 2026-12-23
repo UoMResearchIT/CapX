@@ -20,6 +20,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<FinancialReferenceDTO>))]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetAllFinancialReferencesAsync(
             PPMToolContext context,
@@ -34,7 +35,7 @@ namespace PPMTool.API.Endpoints
                 if (!canAccess)
                 {
                     logger.LogWarning("API: GetAllFinancialReferences: Caller does not have permission to access financial reference data.");
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var financialReferences = await context.FinancialReferences
@@ -86,6 +87,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(FinancialReferenceDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetFinancialReferenceByFinancialYearAsync(
@@ -111,7 +113,7 @@ namespace PPMTool.API.Endpoints
                 if (!canAccess)
                 {
                     logger.LogWarning("API: GetFinancialReferenceByFinancialYear: Caller does not have permission to access financial reference data.");
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var financialReference = await context.FinancialReferences

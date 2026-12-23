@@ -23,6 +23,7 @@ public static class Projects
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<ProjectDTO>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetAllProjectsAsync(
         PPMToolContext context,
@@ -36,7 +37,7 @@ public static class Projects
             if (!canAccess)
             {
                 logger.LogWarning("API: GetAllProjects: Caller does not have permission to access project data.");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             var projects = await context.Projects
@@ -88,6 +89,7 @@ public static class Projects
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ProjectDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetProjectByIdAsync(
@@ -109,7 +111,7 @@ public static class Projects
             if (!canAccess)
             {
                 logger.LogWarning("API: GetProjectById: Caller does not have permission to access project data.");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             var project = await context.Projects
@@ -166,6 +168,7 @@ public static class Projects
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ProjectDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetProjectByCapXProjectIdAsync(
@@ -187,7 +190,7 @@ public static class Projects
             if (!canAccess)
             {
                 logger.LogWarning("API: GetProjectByCapXProjectId: Caller does not have permission to access project data.");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             var project = await context.Projects
@@ -359,6 +362,7 @@ public static class Projects
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<NoteDTO>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static IResult GetNotes(
@@ -382,7 +386,7 @@ public static class Projects
             if (!canAccess)
             {
                 logger.LogWarning("API: GetNotes: Caller does not have permission to access project data.");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             // Try get the project by RTP

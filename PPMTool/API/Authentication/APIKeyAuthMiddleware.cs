@@ -8,7 +8,7 @@ using PPMTool.Data.Context;
 namespace PPMTool.API.Authentication
 {
     /// <summary>
-    /// Middleware to authenticate API key.
+    /// Authenticates API keys, returning 401 when the key is missing, unknown, inactive or expired.
     /// </summary>
     public sealed class APIKeyAuthMiddleware
     {

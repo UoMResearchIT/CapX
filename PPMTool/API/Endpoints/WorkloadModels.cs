@@ -34,6 +34,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public static async Task<IResult> GetWorkloadAnalysisData(
             PPMToolContext context,
             ILogger logger,
@@ -75,7 +76,7 @@ namespace PPMTool.API.Endpoints
                     var person = await GeneralHelpers.FindPersonWithLineManagerByNameAsync(context, name);
                     if (person == null) return Results.NotFound($"Person '{name}' not found.");
 
-                    if (!GeneralHelpers.IsSuperUserOrLineManagerOrSelf(http, person)) return Results.Unauthorized();
+                    if (!GeneralHelpers.IsSuperUserOrLineManagerOrSelf(http, person)) return Results.StatusCode(StatusCodes.Status403Forbidden);
 
                     selectedPeople.Add(person);
                 }
@@ -112,6 +113,7 @@ namespace PPMTool.API.Endpoints
             Type = typeof(IEnumerable<WorkloadModelChangeDTO>))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetAllWorkloadModelChangesAsync(
             PPMToolContext context,
@@ -141,7 +143,7 @@ namespace PPMTool.API.Endpoints
                 {
                     logger.LogWarning("API: GetAllWorkloadModelChanges: Caller does not have permission to access workload model change data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var query = context.WorkloadModelChanges
@@ -207,6 +209,7 @@ namespace PPMTool.API.Endpoints
             Type = typeof(WorkloadModelChangeDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetWorkloadModelChangeByIdAsync(
@@ -232,7 +235,7 @@ namespace PPMTool.API.Endpoints
                 {
                     logger.LogWarning("API: GetWorkloadModelChangeById: Caller does not have permission to access workload model change data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var workloadModelChangeDto = await context.WorkloadModelChanges

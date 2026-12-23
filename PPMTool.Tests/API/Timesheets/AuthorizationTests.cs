@@ -7,22 +7,22 @@ namespace PPMTool.Tests.API.Timesheets
     public class AuthorizationTests : BaseApiTest
     {
         [Test]
-        public async Task GetTimesheetEntriesForManagerReportAsNonManagerShouldReturnUnauthorised()
+        public async Task GetTimesheetEntriesForManagerReportAsNonManagerShouldReturnForbidden()
         {
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"timesheets/getEntries?name={AuthorisedPersonNameForManager}&startDate={GetStartDate()}&endDate={GetEndDate()}");
-                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Forbidden));
             }
         }
 
         [Test]
-        public async Task GetTimesheetBookingsByCodeAndTaskAsNonManagerShouldReturnUnauthorised()
+        public async Task GetTimesheetBookingsByCodeAndTaskAsNonManagerShouldReturnForbidden()
         {
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"timesheets/getByCodeTask?code={TimesheetCode}&startDate={GetStartDate()}&endDate={GetEndDate()}");
-                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Forbidden));
             }
         }
     }

@@ -27,6 +27,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<ResourceDTO>))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetAllResourcesAsync(
             PPMToolContext context,
@@ -52,7 +53,7 @@ namespace PPMTool.API.Endpoints
                     logger.LogWarning(
                         "API: GetAllResources: Caller does not have permission to access resource data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var resources = await context.Resources
@@ -102,6 +103,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ResourceDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetResourceByIdAsync(
@@ -128,7 +130,7 @@ namespace PPMTool.API.Endpoints
                     logger.LogWarning(
                         "API: GetResourceById: Caller does not have permission to access resource data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var resource = await context.Resources
@@ -184,6 +186,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<ResourceDTO>))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetAllResourcesForProjectAsync(
             PPMToolContext context,
@@ -209,7 +212,7 @@ namespace PPMTool.API.Endpoints
                     logger.LogWarning(
                         "API: GetAllResourcesForProject: Caller does not have permission to access resource data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var resources = await context.Resources

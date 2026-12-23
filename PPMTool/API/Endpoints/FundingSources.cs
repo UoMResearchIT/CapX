@@ -26,6 +26,7 @@ public static class FundingSources
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<FundingSourceDTO>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetAllFundingSourcesAsync(
         PPMToolContext context,
@@ -51,7 +52,7 @@ public static class FundingSources
                 logger.LogWarning(
                     "API: GetAllFundingSources: Caller does not have permission to access funding source data.");
 
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             var fundingSources = await context.FundingSources
@@ -94,6 +95,7 @@ public static class FundingSources
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(FundingSourceDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetFundingSourceByIdAsync(
@@ -120,7 +122,7 @@ public static class FundingSources
                 logger.LogWarning(
                     "API: GetFundingSourceById: Caller does not have permission to access funding source data.");
 
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             var fundingSource = await context.FundingSources

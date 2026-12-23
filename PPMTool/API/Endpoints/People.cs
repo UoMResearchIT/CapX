@@ -22,6 +22,7 @@ public static class People
     /// </summary>
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<PersonDTO>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetAllPeopleAsync(
         PPMToolContext context,
@@ -35,7 +36,7 @@ public static class People
             if (!canAccess)
             {
                 logger.LogWarning("API: GetAllPeople: Caller does not have permission to access people data.");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             var people = await context.People
@@ -88,6 +89,7 @@ public static class People
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PersonDTO))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public static async Task<IResult> GetPersonByIdAsync(
@@ -108,7 +110,7 @@ public static class People
             if (!canAccess)
             {
                 logger.LogWarning("API: GetPersonById: Caller does not have permission to access this person's data.");
-                return Results.Unauthorized();
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
             var person = await context.People

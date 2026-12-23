@@ -24,6 +24,7 @@ namespace PPMTool.API.Endpoints
         /// </summary>
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<SchoolDTO>))]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetAllSchoolsAsync(
             PPMToolContext context,
@@ -38,7 +39,7 @@ namespace PPMTool.API.Endpoints
                 {
                     logger.LogWarning("API: GetAllSchools: Caller does not have permission to access school data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var schools = await context.Schools
@@ -77,6 +78,7 @@ namespace PPMTool.API.Endpoints
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SchoolDTO))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public static async Task<IResult> GetSchoolByIdAsync(
@@ -102,7 +104,7 @@ namespace PPMTool.API.Endpoints
                 {
                     logger.LogWarning("API: GetSchoolById: Caller does not have permission to access school data.");
 
-                    return Results.Unauthorized();
+                    return Results.StatusCode(StatusCodes.Status403Forbidden);
                 }
 
                 var school = await context.Schools

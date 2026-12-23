@@ -187,12 +187,8 @@ public static class GeneralHelpers
     }
 
     /// <summary>
-    /// Shared gate for the write endpoints: checks that the write endpoints are enabled
-    /// and that the caller is a Superuser.
-    /// </summary>
-    /// Shared gate for the write endpoints, and for the reads that sit alongside them
-    /// (notes, tasks and resourcing): checks that the write endpoints are enabled and
-    /// that the caller is a Superuser.
+    /// Shared gate for write endpoints.
+    /// Returns 403 when writes are disabled or the caller is not a Superuser.
     /// </summary>
     /// <param name="settingsService"></param>
     /// <param name="http"></param>
@@ -211,7 +207,7 @@ public static class GeneralHelpers
         if (!IsSuperUser(caller))
         {
             logger.LogWarning("API: {Endpoint}: caller {User} is not a Superuser", endpointName, caller.Name);
-            return (false, null, Results.StatusCode(StatusCodes.Status401Unauthorized));
+            return (false, null, Results.StatusCode(StatusCodes.Status403Forbidden));
         }
 
         return (true, caller, null);

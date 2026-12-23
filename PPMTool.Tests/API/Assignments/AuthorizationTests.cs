@@ -7,13 +7,13 @@ namespace PPMTool.Tests.API.Assignments
     public class AuthorizationTests : BaseApiTest
     {
         [Test]
-        public async Task GetAssignmentsAsNonManagerShouldReturnUnauthorised()
+        public async Task GetAssignmentsAsNonManagerShouldReturnForbidden()
         {
             using (var client = GetClientAsDeveloper())
             {
-                // Just confirm that the endpoint is reachable and returns a 401 Unauthorized status code for a non-manager
+                // Confirm that the authenticated non-manager is forbidden from accessing the endpoint.
                 var response = await client.GetAsync($"assignments/getAssignments?startDate={GetStartDate()}&endDate={GetEndDate()}");
-                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Forbidden));
             }
         }
     }
