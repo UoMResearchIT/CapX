@@ -623,6 +623,17 @@ namespace PPMTool.Pages
         }
 
         /// <summary>
+        /// Length of a project in weeks, never less than one week so it is safe to divide by
+        /// </summary>
+        /// <param name="project"></param>
+        /// <returns></returns>
+        private static double GetProjectDurationInWeeks(Project project)
+        {
+            var weeks = project.EndDate.Subtract(project.StartDate).TotalDays / 7d;
+            return Math.Max(1d, weeks);
+        }
+
+        /// <summary>
         /// Helper method to compute an average update
         /// </summary>
         /// <param name="oldValue">Reference to the old value you are updating</param>
