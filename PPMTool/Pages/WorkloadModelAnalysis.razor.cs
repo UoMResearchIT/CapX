@@ -202,6 +202,17 @@ namespace PPMTool.Pages
                         AllowMouseWheelZoom = false
                     }
                 },
+                Title = new Title
+                {
+                    Style = new TitleStyle
+                    {
+                        FontSize = "16px"
+                    }
+                },
+                Legend = new ApexCharts.Legend
+                {
+                    FontSize = "14px"
+                },
                 PlotOptions = new PlotOptions
                 {
                     Bar = new PlotOptionsBar
@@ -215,11 +226,19 @@ namespace PPMTool.Pages
                     {
                         Title = new AxisTitle
                         {
-                            Text = GetYAxisTitle()
+                            Text = GetYAxisTitle(),
+                            Style = new AxisTitleStyle
+                            {
+                                FontSize = "14px"
+                            }
                         },
                         Labels = new YAxisLabels
                         {
-                            Formatter = @"function (val, index) { return val.toFixed(2); }"
+                            Formatter = @"function (val, index) { return val.toFixed(2); }",
+                            Style = new AxisLabelStyle
+                            {
+                                FontSize = "14px"
+                            }
                         },
                         ForceNiceScale = true
                     }
@@ -229,7 +248,11 @@ namespace PPMTool.Pages
                     Type = XAxisType.Datetime,
                     Labels = new XAxisLabels
                     {
-                        Format = "dd MMM yyyy"
+                        Format = "dd MMM yyyy",
+                        Style = new AxisLabelStyle
+                        {
+                            FontSize = "14px"
+                        }
                     }
                 }
             });
