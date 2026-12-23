@@ -635,7 +635,7 @@ namespace PPMTool.Pages
 
             // If weeks is less than 1 then return 1 to avoid divide by zero errors (1d is a double)
             return Math.Max(1d, weeks);
-        } 
+        }
 
         /// <summary>
         /// Helper method to compute an average update
