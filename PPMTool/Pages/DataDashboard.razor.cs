@@ -184,15 +184,16 @@ namespace PPMTool.Pages
                         Type = XAxisType.Datetime
                     },
                     Yaxis = new List<YAxis>
-                {
-                    new YAxis
                     {
-                        Labels = new YAxisLabels
+                        new YAxis
                         {
-                            Formatter = @"function (val, index) { return val.toFixed(2); }"
+                            Min = 0,
+                            Labels = new YAxisLabels
+                            {
+                                Formatter = @"function (val, index) { return val.toFixed(2); }"
+                            }
                         }
-                    }
-                },
+                    },
                     Fill = new Fill
                     {
                         Type = new FillTypeSelections(Enumerable.Repeat(FillType.Solid, 8).ToArray()),
