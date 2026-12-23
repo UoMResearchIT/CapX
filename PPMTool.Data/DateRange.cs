@@ -39,17 +39,5 @@ namespace PPMTool.Data
         {
             return startDate.Date <= testEnd.Date && endDate.Date >= testStart.Date;
         }
-
-        /// <inheritdoc />
-        public bool IsWithin(DateTime testDate)
-        {
-            return IsWithin(testDate, StartDate, EndDate);
-        }
-
-        /// <inheritdoc />
-        public bool IsWithin(DateTime startDate, DateTime endDate)
-        {
-            return IsWithin(StartDate, EndDate, startDate, endDate);
-        }
     }
 }

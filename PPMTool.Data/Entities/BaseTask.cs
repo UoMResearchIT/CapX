@@ -4,32 +4,21 @@
 
 using System.ComponentModel.DataAnnotations;
 using PPMTool.Data.Interfaces;
+using PPMTool.Data.Interfaces;
 
 namespace PPMTool.Data.Entities
 {
     /// <summary>
     /// Represents a task with durations and costs
     /// </summary>
-    public abstract class BaseTask : DateRange
+    public abstract class BaseTask : CostedItem, IWithin
     {
         [Required]
         public string Name { get; set; } = null!;
 
-        public override DateTime StartDate { get; set; } = DateTime.Today;
+        public DateTime StartDate { get; set; } = DateTime.Today;
 
-        public override DateTime EndDate { get; set; }
-
-        public double PlannedWorkHours { get; set; }
-
-        public double ActualWorkHours { get; set; }
-
-        public double PlannedCost { get; set; }
-
-        public double ActualCost { get; set; }
-
-        public double PlannedIndirectCost { get; set; }
-
-        public double ActualIndirectCost { get; set; }
+        public DateTime EndDate { get; set; }
 
         /// <summary>
         /// Computes how many days this task runs in the given week assuming that currentWeekStart is a Monday
