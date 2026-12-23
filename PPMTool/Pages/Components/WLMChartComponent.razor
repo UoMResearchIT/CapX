@@ -11,27 +11,30 @@ SPDX-License-Identifier: apache-2.0
 
 <RadzenColumn Style="min-width: 50rem">
     <RadzenCard>
-        <ApexChart TItem="WLMWeeklyDataChartItem"
-                   Title="@Title"
-                   Options="@ChartOptions"
-                   XAxisType="XAxisType.Datetime"
-                   OnDataPointSelection="@(args => OnDataPointSelected?.Invoke(args, Title))"
-                   @ref="chart">
+        <div style="width: 100%; aspect-ratio: 1.61; max-height: 70vh; min-height: 0">
+            <ApexChart TItem="WLMWeeklyDataChartItem"
+                       Title="@Title"
+                       Options="@ChartOptions"
+                       XAxisType="XAxisType.Datetime"
+                       OnDataPointSelection="@(args => OnDataPointSelected?.Invoke(args, Title))"
+                       Height="@("100%")"
+                       @ref="chart">
 
-            @foreach (var displayedDuty in DisplayedDuties)
-            {
-                var duty = displayedDuty;
+                @foreach (var displayedDuty in DisplayedDuties)
+                {
+                    var duty = displayedDuty;
 
-                <ApexPointSeries TItem="WLMWeeklyDataChartItem"
-                                 Items="ChartItems"
-                                 SeriesType="@SeriesType.Bar"
-                                 Name="@duty.GetDescription()"
-                                 XValue="@(item => item.WeekStart.ToUnixTimeMilliseconds())"
-                                 YAggregate="@(items => Convert.ToDecimal(
-                                         items.Sum(item => GetChartValue(item, duty))))"
-                                 Color="@duty.GetBackgroundColourCode(ThemeService.IsDarkTheme())" />
-            }
-        </ApexChart>
+                    <ApexPointSeries TItem="WLMWeeklyDataChartItem"
+                                     Items="ChartItems"
+                                     SeriesType="@SeriesType.Bar"
+                                     Name="@duty.GetDescription()"
+                                     XValue="@(item => item.WeekStart.ToUnixTimeMilliseconds())"
+                                     YAggregate="@(items => Convert.ToDecimal(
+                                             items.Sum(item => GetChartValue(item, duty))))"
+                                     Color="@duty.GetBackgroundColourCode(ThemeService.IsDarkTheme())" />
+                }
+            </ApexChart>
+        </div>
         <hr />
         <RadzenText Text="@($"Average for the Weeks Beginning ({ChartItems.Min(x => x.WeekStart).ToString("dd/MM/yyyy")} - {ChartItems.Max(x => x.WeekStart).ToString("dd/MM/yyyy")})")" TextAlign="TextAlign.Center" TextStyle="TextStyle.H5" />
         <div class="table-responsive">
