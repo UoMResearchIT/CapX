@@ -629,9 +629,12 @@ namespace PPMTool.Pages
         /// <returns></returns>
         private static double GetProjectDurationInWeeks(Project project)
         {
+            // TotalDays can be 0 for same day projects
             var weeks = project.EndDate.Subtract(project.StartDate).TotalDays / 7d;
+
+            // If weeks is less than 1 then return 1 to avoid divide by zero errors (1d is a double)
             return Math.Max(1d, weeks);
-        }
+        } 
 
         /// <summary>
         /// Helper method to compute an average update
