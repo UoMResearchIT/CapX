@@ -49,7 +49,20 @@ SPDX-License-Identifier: apache-2.0
                 </RadzenStack>
             </RadzenStack>
         }
-        <RadzenStack class="col-4 p-1" Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.End" JustifyContent="JustifyContent.End" Gap="0.3rem" Wrap="FlexWrap.Wrap">
+
+        <RadzenStack class="col-4 p-1" Orientation="Radzen.Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.End" Gap="0.3rem" Wrap="FlexWrap.Wrap">
+            @if (InterestCount > 0)
+            {
+                <TooltipComponent Tooltip="@InterestTooltip">
+                    <RadzenStack Orientation="Radzen.Orientation.Horizontal" Gap="0.1rem" AlignItems="AlignItems.Center">
+                        <RadzenIcon Icon="front_hand" IconStyle="IconStyle.Primary" />
+                        <RadzenText Text="@InterestCount.ToString()"
+                                    TextStyle="TextStyle.Body2"
+                                    TextAlign="TextAlign.Center"
+                                    Style="margin-bottom: 0" />
+                    </RadzenStack>
+                </TooltipComponent>
+            }
             <RadzenSplitButton ButtonStyle="ButtonStyle.Primary" Text="Details" Icon="info" Click="@(item => DetailsButtonClicked(item, Project))">
                 <ChildContent>
                     <RadzenSplitButtonItem Text="Details in New Tab" Value="NewWindow" />
@@ -109,6 +122,18 @@ SPDX-License-Identifier: apache-2.0
     private bool financeEnabled;
     private string borderClass;
     private ButtonStyle buttonStyle;
+    private int InterestCount => Project?.InterestedPeople.Count ?? 0;
+    private string InterestTooltip
+    {
+        get
+        {
+            var names = Project.InterestedPeople
+                .Select(person => person.Name)
+                .OrderBy(name => name);
+
+            return $"{InterestCount} interested: {string.Join(", ", names)}";
+        }
+    }
 
     override protected void OnInitialized()
     {

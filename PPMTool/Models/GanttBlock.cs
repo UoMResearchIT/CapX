@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: apache-2.0
 
+using PPMTool.Data;
 using PPMTool.Data.Entities;
 using PPMTool.Data.Enums;
 using PPMTool.Models.Interfaces;
@@ -11,14 +12,24 @@ namespace PPMTool.Models
     /// <summary>
     /// Represents a block on the schedule chart
     /// </summary>
-    public class GanttBlock : IChartItem
+    public class GanttBlock : DateRange, IChartItem
     {
-        public GanttBlock(SubTask t, string groupName, bool isFake = false, Duty duty = Duty.ProjectWork)
+        public GanttBlock(
+            SubTask t,
+            string groupName,
+            bool isFake = false,
+            Duty duty = Duty.ProjectWork,
+            IEnumerable<Absence> absences = null,
+            DateTime? startDate = null,
+            DateTime? endDate = null)
         {
             Task = t;
             PredecessorGroupName = groupName;
             this.isFake = isFake;
-            this.BlockDuty = duty;
+            BlockDuty = duty;
+            Absences = absences?.ToList() ?? [];
+            StartDate = startDate ?? t.StartDate;
+            EndDate = endDate ?? t.EndDate;
         }
 
         /// <summary>
@@ -42,6 +53,24 @@ namespace PPMTool.Models
         /// </summary>
         public Duty BlockDuty { get; private set; }
 
+        /// <summary>
+        /// The absences represented by this block. Empty for task blocks.
+        /// </summary>
+        public IReadOnlyList<Absence> Absences { get; private set; }
+
+        /// <summary>
+        /// Whether this block shows absences rather than a task
+        /// </summary>
+        /// <returns></returns>
+        public bool IsAbsence()
+        {
+            return Absences.Count > 0;
+        }
+
+        /// <summary>
+        /// Gets whether the block is fake.
+        /// </summary>
+        /// <returns><see langword="true"/> if the block is fake; otherwise, <see langword="false"/>.</returns>
         public bool IsFake()
         {
             return isFake;

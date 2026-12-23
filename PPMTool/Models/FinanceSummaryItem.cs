@@ -12,12 +12,8 @@ namespace PPMTool.Models
     /// <summary>
     /// Represents the key information for a project related to its financial state
     /// </summary>
-    public class FinanceSummaryItem
+    public class FinanceSummaryItem : DateRange
     {
-        public DateTime StartDate { get; set; }
-
-        public DateTime EndDate { get; set; }
-
         public int ProjectRTP { get; set; }
 
         public string ProjectName { get; set; } = null!;
