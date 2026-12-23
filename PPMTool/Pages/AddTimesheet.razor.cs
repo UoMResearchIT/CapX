@@ -48,6 +48,7 @@ namespace PPMTool.Pages
         private double totalHours;
         private readonly int entryMinimum = 0;
         private readonly double entryStep = 0.25;
+        private readonly string blankWhenZeroHoursFormat = "0.00;-0.00;#"; // positive, negative, zero
         private readonly Dictionary<string, string> dayColours = new Dictionary<string, string>
         {
             { "mon", "var(--rz-grid-foot-background-color)" },
@@ -746,6 +747,12 @@ namespace PPMTool.Pages
             LogInformation($"Add row to database for <{entity?.GetSensibleObjectName()}>");
             TimesheetService.AddEntry(Context, entity);
 
+            // Keep the saved row in the grid source so later grid operations can find it.
+            if (!dataGridEntities.Contains(entity))
+            {
+                dataGridEntities.Add(entity);
+            }
+
             if (timesheet.IsOwner(ActiveUser))
             {
                 TimesheetService.AddToTemplate(Context, timesheet.Owner, entity.InnateCodeTask);
@@ -779,6 +786,9 @@ namespace PPMTool.Pages
         {
             LogInformation($"Update row in database for <{entity?.GetSensibleObjectName()}>");
             TimesheetService.UpdateEntry(Context, entity);
+
+            // Saved hours must be reflected in the column and weekly totals immediately
+            UpdateDailyTotals();
         }
 
         /// <summary>
@@ -839,6 +849,9 @@ namespace PPMTool.Pages
                 TimesheetService.DeleteFromTemplate(Context, timesheet.Owner, entity.InnateCodeTask);
 
             TimesheetService.DeleteEntry(Context, entity);
+
+            // The grid reloads from this collection, so leave no stale deleted entry behind
+            timesheet.TimesheetEntries.Remove(entity);
             await base.DeleteRow(entity);
             UpdateDailyTotals();
             await LoadInnateCodesAsync();
@@ -971,6 +984,24 @@ namespace PPMTool.Pages
 
             // Update the daily totals regardless of correction
             UpdateDailyTotals();
+        }
+
+        /// <summary>
+        /// Method fired when an hours cell is changed. Validates the value and saves the entry straight away.
+        /// </summary>
+        /// <param name="value"></param>
+        /// <param name="entry"></param>
+        /// <param name="propertyName"></param>
+        private void ValidateAndSaveHours(double value, TimesheetEntry entry, string propertyName)
+        {
+            ValidateNumericInput(value, entry, propertyName);
+
+            // A row still being added is saved with its own save button
+            var isRowBeingAdded = entry == entityToInsert;
+            if (!isRowBeingAdded)
+            {
+                TimesheetService.UpdateEntry(Context, entry);
+            }
         }
 
         /// <summary>

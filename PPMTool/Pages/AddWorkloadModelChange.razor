@@ -7,6 +7,7 @@ SPDX-License-Identifier: apache-2.0
 @page "/people/addavailabilitychange/{PersonId:int}"
 @inherits AddPersonProperty<WorkloadModelChange>
 @using PPMTool.Data.Entities
+@using PPMTool.Data.Enums
 @using PPMTool.Pages.Components
 <PageTitle>Add WLM Change - CapX</PageTitle>
 
@@ -67,37 +68,78 @@ SPDX-License-Identifier: apache-2.0
                             </RadzenDataGridColumn>
                         }
                         <RadzenDataGridColumn TItem="WorkloadModelChange" Property="ProjectWorkFTE" Title="Project" Width="7rem" MinWidth="10px">
+                            <HeaderTemplate>
+                                <TooltipComponent Tooltip="@Duty.ProjectWork.GetDescription()">
+                                    <RadzenLabel Text="Project" />
+                                </TooltipComponent>
+                            </HeaderTemplate>
                             <EditTemplate Context="c">
                                 <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.001" Max="@Convert.ToDecimal(1.0)" @bind-Value="c.ProjectWorkFTE" />
                             </EditTemplate>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="WorkloadModelChange" Property="BusinessAsUsualFTE" Title="BAU" Width="7rem" MinWidth="10px">
+                            <HeaderTemplate>
+                                <TooltipComponent Tooltip="@Duty.BAU.GetDescription()">
+                                    <RadzenLabel Text="BAU" />
+                                </TooltipComponent>
+                            </HeaderTemplate>
                             <EditTemplate Context="c">
                                 <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.001" Max="@Convert.ToDecimal(1.0)" @bind-Value="c.BusinessAsUsualFTE" />
                             </EditTemplate>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="WorkloadModelChange" Property="PersonalDevelopmentFTE" Title="PD" Width="7rem" MinWidth="10px">
+                            <HeaderTemplate>
+                                <TooltipComponent Tooltip="@Duty.PersonalDevelopment.GetDescription()">
+                                    <RadzenLabel Text="PD" />
+                                </TooltipComponent>
+                            </HeaderTemplate>
                             <EditTemplate Context="c">
                                 <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.001" Max="@Convert.ToDecimal(1.0)" @bind-Value="c.PersonalDevelopmentFTE" />
                             </EditTemplate>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="WorkloadModelChange" Property="StaffManagementFTE" Title="Staff" Width="7rem" MinWidth="10px">
+                            <HeaderTemplate>
+                                <TooltipComponent Tooltip="@Duty.StaffMgmt.GetDescription()">
+                                    <RadzenLabel Text="Staff" />
+                                </TooltipComponent>
+                            </HeaderTemplate>
                             <EditTemplate Context="c">
                                 <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.001" Max="@Convert.ToDecimal(1.0)" @bind-Value="c.StaffManagementFTE" />
                             </EditTemplate>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="WorkloadModelChange" Property="ProjectManagementFTE" Title="PM" Width="7rem" MinWidth="10px">
+                            <HeaderTemplate>
+                                <TooltipComponent Tooltip="Project Management">
+                                    <RadzenLabel Text="PM" />
+                                </TooltipComponent>
+                            </HeaderTemplate>
                             <EditTemplate Context="c">
                                 <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.001" Max="@Convert.ToDecimal(1.0)" @bind-Value="c.ProjectManagementFTE" />
                             </EditTemplate>
                         </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="WorkloadModelChange" Property="ServiceManagementFTE" Title="SM" Width="7rem" MinWidth="10px">
+                            <HeaderTemplate>
+                                <TooltipComponent Tooltip="Service Management">
+                                    <RadzenLabel Text="SM" />
+                                </TooltipComponent>
+                            </HeaderTemplate>
                             <EditTemplate Context="c">
                                 <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.001" Max="@Convert.ToDecimal(1.0)" @bind-Value="c.ServiceManagementFTE" />
                             </EditTemplate>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn TItem="WorkloadModelChange" Property="ProjectAndServiceManagementFTE" Title="PSM" Width="7rem" MinWidth="10px" />
+                        <RadzenDataGridColumn TItem="WorkloadModelChange" Property="ProjectAndServiceManagementFTE" Title="PSM" Width="7rem" MinWidth="10px">
+                            <HeaderTemplate>
+                                <TooltipComponent Tooltip="@Duty.ProjectAndServiceMgmt.GetDescription()">
+                                    <RadzenLabel Text="PSM" />
+                                </TooltipComponent>
+                            </HeaderTemplate>
+                        </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="WorkloadModelChange" Property="ArchitectureFTE" Title="Tech Lead" Width="7rem" MinWidth="10px">
+                            <HeaderTemplate>
+                                <TooltipComponent Tooltip="@Duty.RSA.GetDescription()">
+                                    <RadzenLabel Text="Tech Lead" />
+                                </TooltipComponent>
+                            </HeaderTemplate>
                             <EditTemplate Context="c">
                                 <RadzenNumeric class="radzen-numeric" TValue="double" Min="@Convert.ToDecimal(0.0)" Step="0.001" Max="@Convert.ToDecimal(1.0)" @bind-Value="c.ArchitectureFTE" />
                             </EditTemplate>
