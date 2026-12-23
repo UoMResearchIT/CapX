@@ -10,6 +10,7 @@ using ApexCharts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.JSInterop;
 using PPMTool.Data;
 using PPMTool.Data.Entities;
@@ -838,20 +839,35 @@ namespace PPMTool.Pages
         /// </summary>
         private void ToggleFollowing()
         {
-            if (ActiveUser == null) return;
-            if (project.Followers.Contains(ActiveUser?.Person))
+            var person = ActiveUser?.Person;
+            if (person == null) return;
+            try
             {
-                project.Followers.Remove(ActiveUser?.Person);
-                ProjectService.Update(Context, project);
-                isCurrentUserFollowing = false;
-                LogInformation($"Stopped following project {project.GetSensibleObjectName()}");
+                if (project.Followers.Contains(person))
+                {
+                    project.Followers.Remove(person);
+                    ProjectService.Update(Context, project);
+                    isCurrentUserFollowing = false;
+                    LogInformation($"Stopped following project {project.GetSensibleObjectName()}");
+                }
+                else
+                {
+                    project.Followers.Add(person);
+                    ProjectService.Update(Context, project);
+                    isCurrentUserFollowing = true;
+                    LogInformation($"Now following project {project.GetSensibleObjectName()}");
+                }
             }
-            else
+            catch (DbUpdateException ex)
             {
-                project.Followers.Add(ActiveUser?.Person);
-                ProjectService.Update(Context, project);
-                isCurrentUserFollowing = true;
-                LogInformation($"Now following project {project.GetSensibleObjectName()}");
+                LogError($"Could not save following status for project {project.GetSensibleObjectName()}", ex);
+                ShowNotification(new CapXNotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Unable to Save Following Status",
+                    Detail = "The following status may have changed in another tab. Please reload the page before trying again."
+                });
+                return;
             }
             StateHasChanged();
         }

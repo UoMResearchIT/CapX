@@ -49,7 +49,7 @@ SPDX-License-Identifier: apache-2.0
                                           Text=@(isCurrentUserFollowing ? "Following" : "Follow?")
                                           ButtonStyle="ButtonStyle.Primary"
                                           Click="ToggleFollowing"
-                                          Disabled=@(ActiveUser?.Person?.PersonId == project?.ProjectManager?.PersonId)
+                                          Disabled="@(ActiveUser?.Person == null || ActiveUser.Person.PersonId == project?.ProjectManager?.PersonId)"
                                           Size="ButtonSize.Small" />
                         }
                         <RadzenButton Icon="info" Click="@ViewDescription" Text="Description" Disabled="@(project?.HasNoDescription() ?? true)" Size="ButtonSize.Small" />
