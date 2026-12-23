@@ -187,6 +187,9 @@ public static class GeneralHelpers
     }
 
     /// <summary>
+    /// Shared gate for the write endpoints: checks that the write endpoints are enabled
+    /// and that the caller is a Superuser.
+    /// </summary>
     /// Shared gate for the write endpoints, and for the reads that sit alongside them
     /// (notes, tasks and resourcing): checks that the write endpoints are enabled and
     /// that the caller is a Superuser.
