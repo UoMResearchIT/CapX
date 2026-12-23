@@ -184,15 +184,16 @@ namespace PPMTool.Pages
                         Type = XAxisType.Datetime
                     },
                     Yaxis = new List<YAxis>
-                {
-                    new YAxis
                     {
-                        Labels = new YAxisLabels
+                        new YAxis
                         {
-                            Formatter = @"function (val, index) { return val.toFixed(2); }"
+                            Min = 0,
+                            Labels = new YAxisLabels
+                            {
+                                Formatter = @"function (val, index) { return val.toFixed(2); }"
+                            }
                         }
-                    }
-                },
+                    },
                     Fill = new Fill
                     {
                         Type = new FillTypeSelections(Enumerable.Repeat(FillType.Solid, 8).ToArray()),
@@ -448,31 +449,31 @@ namespace PPMTool.Pages
                     // Get the budget for all confirmed projects this week
                     var budgetYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return x.Budget / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return x.Budget / GetProjectDurationInWeeks(x);
                     });
 
                     // Get the funds received for all confirmed projects this week
                     var receivedYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return PaymentService.GetFundsReceived(context, x.ProjectId) / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return PaymentService.GetFundsReceived(context, x.ProjectId) / GetProjectDurationInWeeks(x);
                     });
 
                     // Get the planned costs for all confirmed projects this week
                     var plannedYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return x.PlannedCost / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return x.PlannedCost / GetProjectDurationInWeeks(x);
                     });
 
                     // Get the actual costs for all confirmed projects this week
                     var actualYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return x.ActualCost / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return x.ActualCost / GetProjectDurationInWeeks(x);
                     });
 
                     // Get the request income for all confirmed projects this week
                     var requestedYTD = (float)projectsThisWeekConfirmed.Sum(x =>
                     {
-                        return InvoiceService.GetFundsRequested(context, x.ProjectId) / (x.EndDate.Subtract(x.StartDate).TotalDays / 7f);
+                        return InvoiceService.GetFundsRequested(context, x.ProjectId) / GetProjectDurationInWeeks(x);
                     });
 
                     // People //
@@ -620,6 +621,20 @@ namespace PPMTool.Pages
                 Loading = false;
                 InvokeAsync(StateHasChanged);
             });
+        }
+
+        /// <summary>
+        /// Length of a project in weeks, never less than one week so it is safe to divide by
+        /// </summary>
+        /// <param name="project"></param>
+        /// <returns></returns>
+        private static double GetProjectDurationInWeeks(Project project)
+        {
+            // TotalDays can be 0 for same day projects
+            var weeks = project.EndDate.Subtract(project.StartDate).TotalDays / 7d;
+
+            // If weeks is less than 1 then return 1 to avoid divide by zero errors (1d is a double)
+            return Math.Max(1d, weeks);
         }
 
         /// <summary>
