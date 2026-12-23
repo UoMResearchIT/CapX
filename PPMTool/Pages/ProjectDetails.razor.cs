@@ -771,9 +771,13 @@ namespace PPMTool.Pages
             }
             catch (DbUpdateException ex)
             {
-                // The save fails if the following status was already changed in another tab, so reload to show what is saved
-                LogError($"Could not save following status for project {project.GetSensibleObjectName()}, reloading the page", ex);
-                Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+                LogError($"Could not save following status for project {project.GetSensibleObjectName()}", ex);
+                ShowNotification(new CapXNotificationMessage
+                {
+                    Severity = NotificationSeverity.Error,
+                    Summary = "Unable to Save Following Status",
+                    Detail = "The following status may have changed in another tab. Please reload the page before trying again."
+                });
                 return;
             }
             StateHasChanged();
