@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: apache-2.0
 
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using PPMTool.Data.Enums;
@@ -54,6 +55,16 @@ namespace PPMTool.Tests.API.Projects
             {
                 var response = await client.GetAsync($"projects/getByCapXProjectId?capxProjectId={RtpId}");
                 Assert.That(response.IsSuccessStatusCode);
+            }
+        }
+
+        [Test]
+        public async Task GetNotesAsManagerShouldReturnOK()
+        {
+            using (var client = GetClientAsManager())
+            {
+                var response = await client.GetAsync($"projects/notes/getAll?capxProjectId={RtpId}");
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             }
         }
     }
