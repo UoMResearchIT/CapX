@@ -12,7 +12,7 @@ namespace PPMTool.Tests.API.Projects
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync("projects/getAll");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -22,7 +22,7 @@ namespace PPMTool.Tests.API.Projects
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"projects/getById?projectId={ProjectId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -32,7 +32,7 @@ namespace PPMTool.Tests.API.Projects
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"projects/getByCapXProjectId?capxProjectId={RtpId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -42,7 +42,7 @@ namespace PPMTool.Tests.API.Projects
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"projects/notes/getAll?capxProjectId={RtpId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
     }

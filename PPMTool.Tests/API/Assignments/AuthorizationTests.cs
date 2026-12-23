@@ -13,7 +13,7 @@ namespace PPMTool.Tests.API.Assignments
             {
                 // Just confirm that the endpoint is reachable and returns a 401 Unauthorized status code for a non-manager
                 var response = await client.GetAsync($"assignments/getAssignments?startDate={GetStartDate()}&endDate={GetEndDate()}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
     }

@@ -12,7 +12,7 @@ namespace PPMTool.Tests.API.OrgUnits
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync("schools/getAll");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -22,7 +22,7 @@ namespace PPMTool.Tests.API.OrgUnits
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"schools/getById?schoolId={SchoolId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -32,7 +32,7 @@ namespace PPMTool.Tests.API.OrgUnits
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync("faculties/getAll");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -42,7 +42,7 @@ namespace PPMTool.Tests.API.OrgUnits
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"faculties/getById?facultyId={FacultyId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
     }

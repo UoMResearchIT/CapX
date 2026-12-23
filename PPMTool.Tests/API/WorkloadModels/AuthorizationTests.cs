@@ -12,7 +12,7 @@ namespace PPMTool.Tests.API.WorkloadModels
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync("wlm/getAll");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -22,7 +22,7 @@ namespace PPMTool.Tests.API.WorkloadModels
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"wlm/getById?workloadModelChangeId={WorkloadModelChangeId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -32,7 +32,7 @@ namespace PPMTool.Tests.API.WorkloadModels
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"wlm/getAnalysis?personNames={AuthorisedPersonNameForManager}&startDate={GetStartDate()}&endDate={GetEndDate()}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
     }

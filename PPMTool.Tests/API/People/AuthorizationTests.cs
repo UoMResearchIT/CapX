@@ -12,7 +12,7 @@ namespace PPMTool.Tests.API.People
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync("people/getAll");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -22,7 +22,7 @@ namespace PPMTool.Tests.API.People
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"people/getById?personId={PersonId}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
     }

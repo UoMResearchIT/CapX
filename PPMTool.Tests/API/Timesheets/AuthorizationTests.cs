@@ -12,7 +12,7 @@ namespace PPMTool.Tests.API.Timesheets
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"timesheets/getEntries?name={AuthorisedPersonNameForManager}&startDate={GetStartDate()}&endDate={GetEndDate()}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
 
@@ -22,7 +22,7 @@ namespace PPMTool.Tests.API.Timesheets
             using (var client = GetClientAsDeveloper())
             {
                 var response = await client.GetAsync($"timesheets/getByCodeTask?code={TimesheetCode}&startDate={GetStartDate()}&endDate={GetEndDate()}");
-                Assert.That(response.StatusCode == System.Net.HttpStatusCode.Unauthorized);
+                Assert.That(response.StatusCode, Is.EqualTo(System.Net.HttpStatusCode.Unauthorized));
             }
         }
     }
