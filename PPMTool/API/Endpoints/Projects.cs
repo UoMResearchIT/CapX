@@ -371,7 +371,7 @@ public static class Projects
         {
             if (capxProjectId <= 0)
             {
-                logger.LogWarning("API: GetProjectByCapXProjectId: Invalid ID {ProjectId}", capxProjectId);
+                logger.LogWarning("API: GetNotes: Invalid CapXProjectId {CapXProjectId}", capxProjectId);
                 return Results.BadRequest("ID must be greater than zero.");
             }
 
@@ -379,7 +379,7 @@ public static class Projects
             var canAccess = GeneralHelpers.IsSuperUserOrManager(caller);
             if (!canAccess)
             {
-                logger.LogWarning("API: GetProjectByCapXProjectId: Caller does not have permission to access project data.");
+                logger.LogWarning("API: GetNotes: Caller does not have permission to access project data.");
                 return Results.Unauthorized();
             }
 
@@ -388,7 +388,7 @@ public static class Projects
 
             if (project == null)
             {
-                logger.LogWarning("API: GetProjectByCapXProjectId: No project found for ID {ProjectId}", capxProjectId);
+                logger.LogWarning("API: GetNotes: No project found for CapXProjectId {CapXProjectId}", capxProjectId);
                 return Results.BadRequest("No project found for the specified ID.");
             }
 
@@ -405,12 +405,13 @@ public static class Projects
                 n.HtmlContent, n.CreatedDate, n.EditedDate
             )).ToList();
 
+            logger.LogInformation("API: GetNotes: Returned {Count} Note(s) for CapXProjectId {CapXProjectId} to {User}", notes.Count, capxProjectId, caller!.Name);
             return Results.Json(notesDTOs, statusCode: StatusCodes.Status200OK);
 
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "API: Projects: error getting notes for CapXProjectId {CapXProjectId}", capxProjectId);
+            logger.LogError(ex, "API: GetNotes: Error getting notes for CapXProjectId {CapXProjectId}", capxProjectId);
             return Results.StatusCode(StatusCodes.Status500InternalServerError);
         }
     }
